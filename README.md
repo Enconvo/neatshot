@@ -23,7 +23,7 @@
 ### 编译运行
 
 ```bash
-git clone https://github.com/ysnows/neatshot.git NeatShot
+git clone https://github.com/Enconvo/neatshot.git NeatShot
 cd NeatShot
 
 # 编译并打包 Universal Release（arm64 + x86_64，生成 dist/*.dmg 与 dist/*.zip，显式临时签名）

@@ -23,7 +23,7 @@ Built on [WeChatShot](https://github.com/zwkere/WeChatShot), with bundle identif
 ### Build
 
 ```bash
-git clone https://github.com/ysnows/neatshot.git NeatShot
+git clone https://github.com/Enconvo/neatshot.git NeatShot
 cd NeatShot
 
 # Build Universal Release (arm64 + x86_64, outputs dist/*.dmg and dist/*.zip) with explicit ad-hoc signing

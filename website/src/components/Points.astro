@@ -1,0 +1,10 @@
+---
+// "Bold term. Detail." callouts, in a row under a panel or stacked beside a picture.
+import { kbdify } from "../lib/site.mjs";
+interface Props { items: { t: string; d: string }[]; class?: string }
+const { items, class: cls = "" } = Astro.props;
+const cols = cls || (items.length === 4 ? "four" : items.length === 2 ? "two" : "");
+---
+<ul class={`points ${cols}`}>
+  {items.map((p) => <li><b>{p.t}</b> <span set:html={kbdify(p.d)} /></li>)}
+</ul>

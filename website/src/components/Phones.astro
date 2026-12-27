@@ -1,0 +1,35 @@
+---
+// Phone capture, drawn in CSS: a phone and a tablet in NeatShot's phone window, and an Android phone recording.
+// Generic devices on purpose (no vendor artwork); the date follows the page's language.
+import { localeBy, rich } from "../lib/site.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const L = localeBy[locale];
+const p = L.strings.home.phone;
+const date = new Intl.DateTimeFormat(L.hreflang, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date("2026-10-26T12:00:00Z"));
+const widgets = (n: number) => Array.from({ length: n }, () => "<span></span>").join("");
+---
+<div class="phones">
+  <article class="phone-card" data-reveal>
+    <div class="phone-scene wall-1">
+      <div class="phone-bar" aria-hidden="true"><span>{p.bar.screenshot} <kbd>⌘S</kbd></span><span>{p.bar.record}</span><span>{p.bar.compact}</span></div>
+      <div class="device tablet behind" aria-hidden="true">
+        <div class="screen screen-b"><i class="cam"></i><div class="date">{date}</div><div class="clock">10:08</div><div class="widgets" set:html={widgets(4)} /></div>
+      </div>
+      <div class="device" role="img" aria-label={p.ios.alt}>
+        <div class="screen screen-a"><i class="cam"></i><div class="date">{date}</div><div class="clock">10:08</div><div class="widgets" set:html={widgets(4)} /></div>
+      </div>
+    </div>
+    <p class="copy" set:html={rich(`**${p.ios.t}** ${p.ios.d}`)} />
+  </article>
+  <article class="phone-card" data-reveal style="--d:120ms">
+    <div class="phone-scene wall-4">
+      <div class="phone-bar" aria-hidden="true"><span class="rec">00:12</span><span>{p.bar.pause}</span><span>{p.bar.compact}</span></div>
+      <span class="live" aria-hidden="true">{p.live}</span>
+      <div class="device" role="img" aria-label={p.android.alt}>
+        <div class="screen screen-b"><i class="cam"></i><div class="date">{date}</div><div class="clock">10:08</div><div class="widgets" set:html={widgets(4)} /></div>
+      </div>
+    </div>
+    <p class="copy" set:html={rich(`**${p.android.t}** ${p.android.d}`)} />
+  </article>
+</div>

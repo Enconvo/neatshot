@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { localeBy, href, fmt, formatDate, formatBytes, SITE_NAME } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+import { latest } from "../lib/appcast.mjs";
+import { appLd } from "../lib/ld.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const L = localeBy[locale];
+const s = L.strings;
+const d = s.download;
+const release = latest();
+---
+<Base locale={locale} pageKey="download" jsonLd={[appLd(locale, Astro.site)]}>
+  <header class="wrap download-hero">
+    <Crumbs items={pageMeta(locale, "download").crumbs} />
+    <img class="rise" src="/icon-256.webp" width="128" height="128" alt={SITE_NAME} fetchpriority="high" />
+    <h1 class="rise" style="--i:1">{d.h1}</h1>
+    <p class="sub rise" style="--i:2">{d.sub}</p>
+    <div class="hero-cta rise" style="--i:3"><DownloadButton locale={locale} placement="download_page" direct /></div>
+    {release && <p class="meta-line rise" style="--i:4">{fmt(d.latestNote, { version: release.version, size: formatBytes(release.length, L.hreflang) || "—", date: release.date ? formatDate(release.date, L.hreflang) : "" })}</p>}
+    <p class="meta-line rise" style="--i:4">{s.ui.requirements}</p>
+    <p class="meta-line rise" style="--i:4"><a href={href(locale, "changelog")}>{d.allVersions} →</a></p>
+  </header>
+  <section class="band">
+    <div class="wrap">
+      <div class="row-head" data-reveal><h2 class="h4">{d.installTitle}</h2></div>
+      <ol class="steps" data-reveal>{d.install.map((step: string) => <li><span>{step}</span></li>)}</ol>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap duo" data-reveal>
+      <h2 class="h4">{d.requirementsTitle}</h2>
+      <dl class="dl">{d.requirements.map((r: { k: string; v: string }) => <><dt>{r.k}</dt><dd>{r.v}</dd></>)}</dl>
+    </div>
+    <div class="wrap duo" data-reveal>
+      <h2 class="h4">{d.permissionsTitle}</h2>
+      <dl class="dl">{d.permissions.map((r: { k: string; v: string }) => <><dt>{r.k}</dt><dd>{r.v}</dd></>)}</dl>
+    </div>
+    <div class="wrap duo" data-reveal>
+      <h2 class="h4">{d.brewTitle}</h2>
+      <p class="note duo-note">{d.brewNote}</p>
+    </div>
+  </section>
+</Base>

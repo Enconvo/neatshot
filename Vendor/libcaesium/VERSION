@@ -1,0 +1,8 @@
+libcaesium 0.21.2 (Apache-2.0, patched), https://crates.io/crates/libcaesium/0.21.2 (source: https://github.com/Lymphatus/libcaesium)
+crate sha256 df1df8400bf799b8d4d1271e6634a646e1e5112fe9e23dfd6bf792bcbdfa0184
+Patched by Vendor/libcaesium/no-imagequant.patch (PNG compression uses oxipng lossless optimization only).
+Built by scripts/build-libcaesium.sh: cargo --release --locked, features png,jpg,webp,parallel, aarch64 + x86_64, macOS 14.0.
+Vendored: lib/libcaesium.a (universal static library), include/libcaesium.h (the crate's header), include/module.modulemap
+(module CCaesium for Swift), no-imagequant.patch, LICENSE, THIRD-PARTY-NOTICES.txt.
+Bundled in the library, with their own licenses: mozjpeg (IJG, BSD-3-Clause, Zlib), oxipng (MIT),
+libdeflate and zopfli (Apache-2.0), libwebp (BSD-3-Clause) with image-webp and webp (MIT, Apache-2.0).

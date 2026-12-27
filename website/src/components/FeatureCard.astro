@@ -1,0 +1,31 @@
+---
+// A link to one feature page: a framed thumbnail, the shortcut, the name and one line about it.
+import Shot from "./Shot.astro";
+import { localeBy, href, isWindowShot, FOCUS, FEATURE_SHOT, FEATURE_SHORTCUT, FEATURE_TAG } from "../lib/site.mjs";
+interface Props { locale: string; slug: string; wall?: number; heading?: "h2" | "h3" }
+const { locale, slug, wall = 1, heading: H = "h3" } = Astro.props;
+const s = localeBy[locale].strings;
+const f = s.features[slug];
+// Phone capture and the MCP server have no screenshot; their cards draw a small picture instead.
+const name = FEATURE_SHOT[slug];
+const win = name && isWindowShot(name);
+const [focus, zoom] = FOCUS[name] || [];
+const style = [focus && `--focus:${focus}`, zoom && `--zoom:${zoom}`].filter(Boolean).join(";");
+---
+<a class="card feature-card" href={href(locale, `features/${slug}`)}>
+  {name
+    ? <div class={`thumb ${win ? `win wall-${wall}` : ""}`} style={style || undefined}>
+        <Shot name={name} locale={locale} alt="" widths={[480, 720, 960]} sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 400px" bare />
+      </div>
+    : slug === "iphone-android-capture"
+      ? <div class={`thumb art art-phones wall-${wall}`} aria-hidden="true"><i class="art-tablet"></i><i class="art-phone"><b>10:08</b></i></div>
+      : <div class={`thumb art art-term wall-${wall}`} aria-hidden="true">
+          <pre><span>$ neatshot capture window --app Safari -o review.png</span><span class="o">/Users/you/review.png</span><span>$ neatshot ocr review.png</span><span class="o">Q3 Product Review</span><span>$ neatshot record start --clicks</span></pre>
+        </div>}
+  <div class="body">
+    {FEATURE_SHORTCUT[slug] ? <kbd class="kbd-chip">{FEATURE_SHORTCUT[slug]}</kbd> : <span class="kbd-chip tag">{FEATURE_TAG[slug]}</span>}
+    <H>{f.name}</H>
+    <p>{f.short}</p>
+    <span class="go">{s.ui.learnMore} →</span>
+  </div>
+</a>

@@ -1,0 +1,6 @@
+module CCaesium [system] {
+    header "libcaesium.h"
+    link "caesium"
+    link "iconv"
+    export *
+}

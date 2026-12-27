@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "NeatShot";
+"NSScreenCaptureUsageDescription" = "NeatShot needs Screen Recording access to capture your screen, detect window edges, and provide annotation and text recognition.";
+"NSMicrophoneUsageDescription" = "NeatShot uses the microphone only when you record your voice with a screen recording, or speak a label after drawing a shape.";
+"NSCameraUsageDescription" = "NeatShot uses the camera only for the camera bubble of a screen recording, and to show the screen of an iPhone or iPad you connect.";
+"NSSpeechRecognitionUsageDescription" = "NeatShot recognizes speech on this Mac to make captions for your recordings.";

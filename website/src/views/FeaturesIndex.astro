@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import Shot from "../components/Shot.astro";
+import Spec from "../components/Spec.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Cta from "../components/Cta.astro";
+import FeatureCard from "../components/FeatureCard.astro";
+import { localeBy, href, FEATURE_SLUGS } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const s = localeBy[locale].strings;
+const p = s.featuresIndex;
+const list = {
+  "@type": "ItemList",
+  itemListElement: FEATURE_SLUGS.map((slug, i) => ({ "@type": "ListItem", position: i + 1, name: s.features[slug].name, url: new URL(href(locale, `features/${slug}`), Astro.site).href })),
+};
+---
+<Base locale={locale} pageKey="features" jsonLd={[list]}>
+  <header class="wrap page-head center">
+    <Crumbs items={pageMeta(locale, "features").crumbs} />
+    <h1>{p.h1}</h1>
+    <p class="sub">{p.sub}</p>
+  </header>
+  <section class="wrap page-media">
+    <div class="grid grid-4 feature-grid">
+      {FEATURE_SLUGS.map((slug, i) => <FeatureCard locale={locale} slug={slug} wall={(i % 4) + 1} heading="h2" />)}
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="row-head" data-reveal><h2 class="h4">{p.more}</h2></div>
+      <div data-reveal><Spec items={p.extras} /></div>
+      <div class="page-media" data-reveal><Shot name="history" locale={locale} alt={p.extras[0].t} wall={3} /></div>
+    </div>
+  </section>
+  <Cta locale={locale} placement="features_index" />
+</Base>

@@ -1,0 +1,34 @@
+---
+// Every localized page. English lives at the root, other locales under /<code>/.
+import Home from "../views/Home.astro";
+import FeaturesIndex from "../views/FeaturesIndex.astro";
+import Feature from "../views/Feature.astro";
+import Download from "../views/Download.astro";
+import Changelog from "../views/Changelog.astro";
+import Privacy from "../views/Privacy.astro";
+import Press from "../views/Press.astro";
+import CompareIndex from "../views/CompareIndex.astro";
+import Compare from "../views/Compare.astro";
+import { LOCALES, PAGES, DEFAULT_LOCALE } from "../lib/site.mjs";
+
+export function getStaticPaths() {
+  return LOCALES.flatMap(({ code }) =>
+    PAGES.map((page) => {
+      const path = (code === DEFAULT_LOCALE ? page.path : `${code}/${page.path}`).replace(/\/$/, "");
+      return { params: { path: path || undefined }, props: { locale: code, key: page.key, slug: page.slug } };
+    }),
+  );
+}
+
+const { locale, key, slug } = Astro.props;
+const view = key.startsWith("features/") ? "feature" : key.startsWith("compare/") ? "compare-item" : key;
+---
+{view === "home" && <Home locale={locale} />}
+{view === "features" && <FeaturesIndex locale={locale} />}
+{view === "feature" && <Feature locale={locale} slug={slug} />}
+{view === "download" && <Download locale={locale} />}
+{view === "changelog" && <Changelog locale={locale} />}
+{view === "privacy" && <Privacy locale={locale} />}
+{view === "press" && <Press locale={locale} />}
+{view === "compare" && <CompareIndex locale={locale} />}
+{view === "compare-item" && <Compare locale={locale} slug={slug} />}

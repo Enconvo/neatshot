@@ -1,0 +1,43 @@
+---
+import DownloadButton from "./DownloadButton.astro";
+import { SITE_NAME, PUBLISHER, localeBy, href, FEATURE_SLUGS, COMPARE_SLUGS, DISCORD_URL } from "../lib/site.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const s = localeBy[locale].strings;
+const year = new Date().getUTCFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <a href={href(locale)} class="foot-brand" style="color:inherit">
+        <img src="/icon-256.webp" width="44" height="44" alt="" loading="lazy" />
+        <span><b>{SITE_NAME}</b><span>{s.ui.footer.tagline}</span></span>
+      </a>
+      <DownloadButton locale={locale} placement="footer" size="md" />
+    </div>
+    <div class="foot-grid">
+      <nav aria-label={s.ui.footer.product}>
+        <b>{s.ui.footer.product}</b>
+        {FEATURE_SLUGS.map((slug) => <a href={href(locale, `features/${slug}`)}>{s.features[slug].name}</a>)}
+        <a href={href(locale, "download")}>{s.ui.footer.download}</a>
+      </nav>
+      <nav aria-label={s.ui.footer.compare}>
+        <b>{s.ui.footer.compare}</b>
+        {COMPARE_SLUGS.map((slug) => <a href={href(locale, `compare/${slug}`)}>{s.compare.items[slug].h1}</a>)}
+      </nav>
+      <nav aria-label={s.ui.footer.resources}>
+        <b>{s.ui.footer.resources}</b>
+        <a href={href(locale, "changelog")}>{s.ui.footer.changelog}</a>
+        <a href={href(locale, "privacy")}>{s.ui.footer.privacy}</a>
+        <a href={href(locale, "press")}>{s.ui.footer.press}</a>
+        <a href={DISCORD_URL} rel="noopener">Discord</a>
+        <a href="/appcast.xml">{s.ui.footer.appcast}</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+    <div class="foot-legal">
+      <p>© {year} {PUBLISHER}</p>
+      <p>{s.ui.footer.trademark}</p>
+    </div>
+  </div>
+</footer>

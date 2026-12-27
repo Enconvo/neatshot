@@ -1,0 +1,36 @@
+---
+// The MCP server and the neatshot CLI, shown as an assistant chat and a terminal that play once in view.
+// Commands and output are the CLI's own (English, like the tool); the chat follows the page's language.
+import { localeBy } from "../lib/site.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const a = localeBy[locale].strings.home.ai;
+const lines = [
+  ["$", "neatshot capture window --app Safari -o review.png"],
+  ["o", "/Users/you/review.png"],
+  ["$", "neatshot ocr review.png"],
+  ["o", "Q3 Product Review\nWeekly active users  48,210  +12.4%"],
+  ["$", "neatshot capture phone --frame -o phone.png"],
+  ["o", "/Users/you/phone.png"],
+  ["$", "neatshot record start window --app Keynote --mic --clicks"],
+  ["o", "Recording. Stop it with: neatshot record stop"],
+];
+const check = '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<div class="ai">
+  <section class="panel" data-reveal aria-label={a.assistant}>
+    <div class="panel-top" aria-hidden="true"><i></i><i></i><i></i><b>{a.assistant}</b><span style="margin-left:auto">MCP · neatshot</span></div>
+    <div class="chat seq" data-seq>
+      <p class="msg user" style="--i:0">{a.ask}</p>
+      <p class="tool" style="--i:1"><span class="tick" set:html={check} />capture_screenshot <small>app: "Safari"</small></p>
+      <p class="tool" style="--i:2"><span class="tick" set:html={check} />recognize_text <small>{a.blocks}</small></p>
+      <p class="msg bot" style="--i:3">{a.answer}</p>
+    </div>
+  </section>
+  <section class="panel" data-reveal style="--d:120ms" aria-label={a.terminal}>
+    <div class="panel-top" aria-hidden="true"><i></i><i></i><i></i><b>{a.terminal}</b><span style="margin-left:auto">zsh</span></div>
+    <pre class="term seq" data-seq>{lines.map(([kind, text], i) => kind === "$"
+      ? <span class="ln" style={`--i:${i}`}><span class="pr">$ </span>{text}</span>
+      : <span class="ln o" style={`--i:${i}`}>{text}</span>)}<span class="ln" style={`--i:${lines.length}`} aria-hidden="true"><span class="pr">$ </span><i class="caret"></i></span></pre>
+  </section>
+</div>

@@ -1,0 +1,18 @@
+---
+// A product screenshot. The site shows the dark renders in a rounded frame; `light` shows the press-kit render as is.
+import { Picture } from "astro:assets";
+import { shot, screen, isWindowShot, FOCUS } from "../lib/site.mjs";
+interface Props { name: string; locale: string; alt: string; eager?: boolean; widths?: number[]; sizes?: string; class?: string; light?: boolean; wall?: number; bare?: boolean }
+const { name, locale, alt, eager = false, widths = [800, 1280, 1920, 2560], sizes = "(max-width: 640px) 140vw, (max-width: 1240px) 100vw, 1180px", class: cls = "", light = false, wall = 1, bare = false } = Astro.props;
+const src = light ? shot(name, locale) : screen(name, locale);
+const usable = widths.filter((w) => w <= src.width);
+const win = !light && isWindowShot(name);
+const [focus, zoom] = FOCUS[name] || [];
+const style = [focus && `--focus:${focus}`, zoom && `--zoom:${zoom}`].filter(Boolean).join(";");
+const picture = { src, alt, formats: ["avif", "webp"], fallbackFormat: "webp", widths: usable.length ? usable : [src.width], sizes, loading: eager ? "eager" : "lazy", fetchpriority: eager ? "high" : undefined, decoding: "async" } as const;
+---
+{light
+  ? <figure class={`shot-light ${cls}`}><Picture {...picture} /></figure>
+  : bare
+    ? <Picture {...picture} />
+    : <figure class={`media ${win ? `win wall-${wall}` : ""} ${cls}`} style={style || undefined}><Picture {...picture} /></figure>}

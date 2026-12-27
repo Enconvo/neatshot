@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+*.swp
+
+# Build artifacts
+WeChatShot.app/
+ENShot.app/
+NeatShot.app/
+dist/
+Resources/AppIcon.iconset/
+build/
+.build/
+Config/Observability.plist
+
+# Release DMGs are staged in build/releases and copied in when published.
+website/public/download/
+.wrangler/
+
+# Python caches
+__pycache__/
+
+# Local secrets, environment files and signing credentials
+.dev.vars*
+.env*
+!*.example
+*.p12
+*.p8
+*.mobileprovision

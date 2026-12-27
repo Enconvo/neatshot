@@ -1,0 +1,39 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Sparkle must see a new release promptly.
+/appcast.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=300
+
+# Not immutable: a DMG pulled from the site must stop being served from the edge cache within the hour.
+/download/*.dmg
+  Content-Type: application/x-apple-diskimage
+  Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
+
+# Sparkle delta updates (NeatShot-NEW-from-OLD.delta), cached like the DMGs.
+/download/*.delta
+  Content-Type: application/octet-stream
+  Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
+
+/llms*.txt
+  Content-Type: text/plain; charset=utf-8
+
+# The site lives at neatshot.app; keep the Pages preview host out of search results.
+https://enshot.pages.dev/*
+  X-Robots-Tag: noindex

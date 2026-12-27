@@ -1,0 +1,70 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Cta from "../components/Cta.astro";
+import { localeBy, href, fmt, formatDate, COMPARE, COMPARE_SOURCES, COMPARE_SLUGS, SITE_NAME, compareTable, compareChecked } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+interface Props { locale: string; slug: string }
+const { locale, slug } = Astro.props;
+const L = localeBy[locale];
+const s = L.strings;
+const c = s.compare;
+const item = c.items[slug];
+const key = `compare/${slug}`;
+// For "Account required", No is the good answer, so it takes the Yes color.
+const GOOD_NO = new Set(["account"]);
+const cell = (row: string, x: { v: string; n?: string; t?: string }) => {
+  const note = x.n ? c.values[x.n] : x.t;
+  if (x.v === "text") return { cls: "v-text", label: note, note: "" };
+  const tone = GOOD_NO.has(row) && (x.v === "yes" || x.v === "no") ? (x.v === "yes" ? "no" : "yes") : x.v;
+  return { cls: `v-${tone}`, label: c.legend[x.v], note: note || "" };
+};
+const others = COMPARE_SLUGS.filter((x) => x !== slug);
+---
+<Base locale={locale} pageKey={key}>
+  <header class="narrow page-head center">
+    <Crumbs items={pageMeta(locale, key).crumbs} />
+    <h1>{item.h1}</h1>
+    <p class="sub">{item.lead}</p>
+  </header>
+  <section class="narrow page-media">
+    <h2 class="h4 sec-title">{c.verdictTitle}</h2>
+    <div class="grid grid-2 choose">
+      <div class="card"><h3>{c.chooseEnshot}</h3><ul>{item.enshot.map((x: string) => <li>{x}</li>)}</ul></div>
+      <div class="card"><h3>{fmt(c.chooseOther, { name: item.name })}</h3><ul>{item.other.map((x: string) => <li>{x}</li>)}</ul></div>
+    </div>
+  </section>
+  <section class="narrow section" data-reveal>
+    <h2 class="h4 sec-title">{c.tableTitle}</h2>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead><tr><th scope="col">{c.feature}</th><th scope="col">{SITE_NAME}</th><th scope="col">{item.name}</th></tr></thead>
+        {compareTable(slug).map((group: { title?: string; rows: string[] }) => (
+          <tbody>
+            {group.title && <tr class="cmp-group"><th colspan="3" scope="rowgroup">{c.groups[group.title]}</th></tr>}
+            {group.rows.map((row) => {
+              const a = cell(row, COMPARE.enshot[row]);
+              const b = cell(row, COMPARE[slug][row]);
+              return (
+                <tr>
+                  <th scope="row">{c.rows[row]}</th>
+                  <td><span class={`v ${a.cls}`}><span>{a.label}{a.note && <small>{a.note}</small>}</span></span></td>
+                  <td><span class={`v ${b.cls}`}><span>{b.label}{b.note && <small>{b.note}</small>}</span></span></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="note" style="margin-top:14px">{fmt(c.method, { date: formatDate(compareChecked(slug), L.hreflang) })}</p>
+    <p class="note">{COMPARE_SOURCES[slug].map((u, i) => <>{i > 0 && " · "}<a href={u} rel="nofollow noopener" target="_blank">{new URL(u).host + new URL(u).pathname.replace(/\/$/, "")}</a></>)}</p>
+  </section>
+  <section class="narrow section" data-reveal>
+    <h2 class="h4 sec-title">{s.compareIndex.h1}</h2>
+    <div class="grid grid-2">
+      {others.map((o) => <a class="card" href={href(locale, `compare/${o}`)}><h3>{c.items[o].h1}</h3><span class="go">{s.ui.learnMore} →</span></a>)}
+    </div>
+  </section>
+  <Cta locale={locale} placement="compare" title={item.ctaTitle} />
+</Base>

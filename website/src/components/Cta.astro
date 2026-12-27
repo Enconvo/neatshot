@@ -1,0 +1,18 @@
+---
+// The closing band: the icon, a last line and the download button.
+import DownloadButton from "./DownloadButton.astro";
+import { localeBy } from "../lib/site.mjs";
+interface Props { locale: string; placement: string; title?: string; sub?: string }
+const { locale, placement } = Astro.props;
+const s = localeBy[locale].strings;
+const { title = s.home.ctaTitle, sub = s.home.ctaSub } = Astro.props;
+---
+<section class="cta">
+  <div class="wrap" data-reveal>
+    <img src="/icon-256.webp" width="88" height="88" alt="" loading="lazy" />
+    <h2 class="h2">{title}</h2>
+    <p class="sub">{sub}</p>
+    <div class="hero-cta"><DownloadButton locale={locale} placement={placement} /></div>
+    <p class="hero-req">{s.ui.requirements}</p>
+  </div>
+</section>

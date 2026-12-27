@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import { localeBy, fmt, formatDate, formatBytes } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+import { releases } from "../lib/appcast.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const L = localeBy[locale];
+const s = L.strings;
+const c = s.changelog;
+const list = releases();
+---
+<Base locale={locale} pageKey="changelog">
+  <header class="narrow page-head center">
+    <Crumbs items={pageMeta(locale, "changelog").crumbs} />
+    <h1>{c.h1}</h1>
+    <p class="sub">{c.sub}</p>
+    {locale !== "en" && <p class="note">{c.notesLanguage}</p>}
+  </header>
+  <section class="narrow page-media releases">
+    {list.length === 0 && <p>{c.empty}</p>}
+    {list.map((r) => (
+      <article class="release" id={`v${r.version}`}>
+        <div>
+          <h2><a href={`#v${r.version}`} style="color:inherit">{r.version}</a></h2>
+          <div class="meta">
+            {r.date && <time datetime={r.date}>{formatDate(r.date, L.hreflang)}</time>}
+            <span>{fmt(c.minOS, { v: r.minOS.replace(/\.0$/, "") })}</span>
+            {r.available && <span><a href={r.path}>DMG</a>{r.length ? ` · ${formatBytes(r.length, L.hreflang)}` : ""}</span>}
+          </div>
+        </div>
+        <div class="notes prose" lang="en" set:html={r.notes.replace(/<(\/?)h2>/g, "<$1h3>")} />
+      </article>
+    ))}
+  </section>
+</Base>

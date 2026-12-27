@@ -1,0 +1,80 @@
+---
+import { getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Shot from "../components/Shot.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+import Faq from "../components/Faq.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Cta from "../components/Cta.astro";
+import FeatureCard from "../components/FeatureCard.astro";
+import Phones from "../components/Phones.astro";
+import Assistants from "../components/Assistants.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { localeBy, href, kbdify, ogPath, FEATURE_SLUGS, FEATURE_SHORTCUT, shot } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+import { faqLd, howToLd } from "../lib/ld.mjs";
+interface Props { locale: string; slug: string }
+const { locale, slug } = Astro.props;
+const s = localeBy[locale].strings;
+const h = s.home;
+const f = s.features[slug];
+const key = `features/${slug}`;
+// Features without a screenshot (phone capture, the MCP server) use their OG card as the HowTo image.
+const image = new URL(f.shot ? (await getImage({ src: shot(f.shot, locale), format: "webp", width: 1280 })).src : ogPath(locale, key), Astro.site).href;
+const jsonLd = [faqLd(f.faq), howToLd(f.h1, f.how, image)];
+const at = FEATURE_SLUGS.indexOf(slug);
+const others = [1, 2, 3].map((i) => FEATURE_SLUGS[(at + i) % FEATURE_SLUGS.length]);
+// The two features with several screens play them like the home page does, reusing its captions.
+const STAGES: Record<string, object[]> = {
+  "screenshot-annotate": [{ shot: "select", ...h.scenes[0] }, { shot: "overlay", ...h.scenes[1] }, { shot: "editor", wall: 1, ...h.capture.scenes[0] }, { shot: "beautify", wall: 2, ...h.capture.scenes[1] }],
+  // Set up (the bar under the selection), record, then trim and export.
+  "screen-recording-gif": [{ shot: "rec-setup", ...h.scenes[2], tab: h.recording.scenes[1].tab }, { shot: "rec-hud", ...h.recording.scenes[0] }, { shot: "video-editor", wall: 2, ...h.recording.scenes[2] }],
+};
+const scenes = STAGES[slug];
+---
+<Base locale={locale} pageKey={key} jsonLd={jsonLd}>
+  <header class="wrap page-head center">
+    <Crumbs items={pageMeta(locale, key).crumbs} />
+    <p class="eyebrow">{f.name}{FEATURE_SHORTCUT[slug] && <> · <kbd>{FEATURE_SHORTCUT[slug]}</kbd></>}</p>
+    <h1>{f.h1}</h1>
+    <p class="sub" set:html={kbdify(f.lead)} />
+    <div class="hero-cta">
+      <DownloadButton locale={locale} placement="feature" />
+      <a class="btn btn-ghost btn-lg" href={href(locale, "features")}>{s.ui.seeAllFeatures}</a>
+    </div>
+    <p class="hero-req">{s.ui.requirements}</p>
+  </header>
+  <div class="wrap page-media">
+    {scenes ? <Stage id="feature" locale={locale} scenes={scenes} label={f.h1} eager />
+      : slug === "iphone-android-capture" ? <Phones locale={locale} />
+      : slug === "mcp-server-cli" ? <Assistants locale={locale} />
+      : <Shot name={f.shot} locale={locale} alt={f.shotAlt} eager wall={(at % 4) + 1} />}
+  </div>
+  <section class="band">
+    <div class="wrap" data-reveal><Spec items={f.bullets} /></div>
+    {f.extraShot && !scenes && <div class="wrap page-media" data-reveal><Shot name={f.extraShot} locale={locale} alt={f.extraShotAlt} wall={((at + 1) % 4) + 1} /></div>}
+  </section>
+  <section class="band alt">
+    <div class="wrap duo" data-reveal>
+      <h2 class="h4">{s.ui.howItWorks}</h2>
+      <ol class="howto">{f.how.map((step: string) => <li><span set:html={kbdify(step)} /></li>)}</ol>
+    </div>
+    <div class="wrap duo" data-reveal>
+      <h2 class="h4">{s.ui.faqTitle}</h2>
+      <Faq items={f.faq} />
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="row-head" data-reveal>
+        <h2 class="h4">{s.ui.relatedFeatures}</h2>
+        <a class="link-arrow" href={href(locale, "features")}>{s.ui.seeAllFeatures} →</a>
+      </div>
+      <div class="grid grid-3" data-reveal>
+        {others.map((o) => <FeatureCard locale={locale} slug={o} wall={(FEATURE_SLUGS.indexOf(o) % 4) + 1} />)}
+      </div>
+    </div>
+  </section>
+  <Cta locale={locale} placement="feature_cta" />
+</Base>

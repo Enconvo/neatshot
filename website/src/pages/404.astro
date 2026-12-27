@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import { LOCALES, href, localeBy } from "../lib/site.mjs";
+const s = localeBy.en.strings.notFound;
+---
+<Base locale="en" pageKey="home" noindex title={s.title} description={s.description}>
+  <section class="narrow page-head center not-found">
+    <img src="/icon-256.webp" width="88" height="88" alt="" style="border-radius:22%" />
+    <h1>{s.h1}</h1>
+    <p class="sub">{s.sub}</p>
+    <p class="hero-cta"><a class="btn btn-primary btn-lg" href="/">{s.back}</a></p>
+    <ul class="locale-links">
+      {LOCALES.filter((l) => l.code !== "en").map((l) => <li><a href={href(l.code)} lang={l.hreflang}>{l.strings.notFound.back}</a></li>)}
+    </ul>
+  </section>
+</Base>

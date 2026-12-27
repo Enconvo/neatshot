@@ -1,0 +1,11 @@
+---
+// A grid of titled details: a feature's bullets, the extras on the features page.
+import { kbdify } from "../lib/site.mjs";
+interface Props { items: { t: string; d: string }[] }
+const { items } = Astro.props;
+// Seven or eight items fill two rows of four better than three rows of three.
+const cols = items.length === 7 || items.length === 8 || items.length === 4 ? "four" : "";
+---
+<ul class={`spec ${cols}`}>
+  {items.map((x) => <li><b>{x.t}</b><span set:html={kbdify(x.d)} /></li>)}
+</ul>

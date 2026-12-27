@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "NeatShot";
+"NSScreenCaptureUsageDescription" = "NeatShot は画面の取り込み、ウインドウ境界の検出、注釈と文字認識のために画面収録へのアクセスを必要とします。";
+"NSMicrophoneUsageDescription" = "NeatShot がマイクを使うのは、画面収録で自分の声を録音するときと、図形を描いたあとにラベルを話して入力するときだけです。";
+"NSCameraUsageDescription" = "NeatShot がカメラを使うのは、画面収録のカメラの小窓と、接続した iPhone や iPad の画面を表示するときだけです。";
+"NSSpeechRecognitionUsageDescription" = "NeatShot は収録のキャプションを作るために、この Mac 上で音声を認識します。";

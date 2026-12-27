@@ -1,0 +1,46 @@
+# NeatShot spoken labels ("Speak After Each Shape"), served at voice.neatshot.app. The app asks here for a short-lived
+# Soniox key and streams the microphone straight to Soniox with it; no audio or text passes through this Worker. A
+# Worker of its own, apart from the site and share.neatshot.app, so the Soniox secret lives nowhere else.
+#
+# First deploy, from this folder (the Durable Object and the custom domain are created by the deploy):
+#   npm ci
+#   npx wrangler deploy                                      # also adds voice.neatshot.app (DNS record, certificate)
+#   openssl rand -base64 32 | npx wrangler secret put HASH_SALT
+#   npx wrangler secret put SONIOX_API_KEY                   # paste the Soniox key; it needs the Temporary API keys
+#                                                            # and Speech-to-Text WebSocket permissions
+# Keys answer 503 until both secrets are set. VOICE_ENABLED = "false" (then npx wrangler deploy) stops handing out
+# keys at once; keys already out expire within KEY_TTL_SECONDS. Later deploys: npx wrangler deploy.
+# Tests: npm test in this folder (vitest in workerd).
+name = "neatshot-voice"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "voice.neatshot.app", custom_domain = true }]
+
+# No request logs: install IDs, addresses and keys aren't recorded anywhere.
+[observability]
+enabled = false
+
+# The rate limits: one object counts every key handed out (src/limits.js).
+[[durable_objects.bindings]]
+name = "LIMITS"
+class_name = "KeyLimits"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KeyLimits"]
+
+# Limits (see src/limits.js). Secrets, set with wrangler secret put: SONIOX_API_KEY and HASH_SALT (both required).
+# A key opens new streams for KEY_TTL_SECONDS and each stream lasts at most MAX_SESSION_SECONDS (a label is at most
+# 30 s). KEY_SINGLE_USE = "true" makes every key open one stream only; the app then asks for a key per label.
+[vars]
+VOICE_ENABLED = "true"
+KEY_TTL_SECONDS = "60"
+MAX_SESSION_SECONDS = "60"
+KEY_SINGLE_USE = "true"
+INSTALL_KEYS_PER_HOUR = "120"
+INSTALL_KEYS_PER_DAY = "600"
+ADDRESS_KEYS_PER_HOUR = "240"
+ADDRESS_KEYS_PER_DAY = "1200"
+GLOBAL_KEYS_PER_DAY = "20000"

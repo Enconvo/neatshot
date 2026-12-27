@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "NeatShot";
+"NSScreenCaptureUsageDescription" = "NeatShot 需要螢幕錄製權限以擷取螢幕畫面、辨識視窗邊界，並提供標註與文字辨識功能。";
+"NSMicrophoneUsageDescription" = "NeatShot 僅在你錄製螢幕時錄下自己的聲音，或在畫完圖形後說出標註文字時使用麥克風。";
+"NSCameraUsageDescription" = "NeatShot 僅在錄製螢幕的攝影機浮窗中，以及顯示你連接的 iPhone 或 iPad 螢幕時使用攝影機。";
+"NSSpeechRecognitionUsageDescription" = "NeatShot 在這台 Mac 上辨識語音，為你的螢幕錄影產生字幕。";

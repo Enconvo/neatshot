@@ -1,0 +1,229 @@
+---
+import { getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Shot from "../components/Shot.astro";
+import Stage from "../components/Stage.astro";
+import Points from "../components/Points.astro";
+import Phones from "../components/Phones.astro";
+import Assistants from "../components/Assistants.astro";
+import Icon from "../components/Icon.astro";
+import Faq from "../components/Faq.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import Cta from "../components/Cta.astro";
+import { localeBy, href, fmt, rich, formatBytes, SHORTCUTS, COMPARE_SLUGS, screen } from "../lib/site.mjs";
+import { latest } from "../lib/appcast.mjs";
+import { appLd, faqLd } from "../lib/ld.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const L = localeBy[locale];
+const s = L.strings;
+const h = s.home;
+const release = latest();
+const shots = await Promise.all(["overlay", "video-editor", "ocr", "guide"].map(async (k) => new URL((await getImage({ src: screen(k, locale), format: "webp", width: 1280 })).src, Astro.site).href));
+const jsonLd = [appLd(locale, Astro.site, shots), faqLd(h.faq)];
+const heroScenes = [
+  { shot: "select", ...h.scenes[0] },
+  { shot: "overlay", ...h.scenes[1] },
+  { shot: "rec-setup", ...h.scenes[2] },
+];
+const captureScenes = h.capture.scenes.map((sc: object, i: number) => ({ shot: ["editor", "beautify", "history"][i], wall: [1, 2, 3][i], ...sc }));
+const recordingScenes = h.recording.scenes.map((sc: object, i: number) => ({ shot: ["rec-hud", "rec-settings", "video-editor"][i], wall: [1, 4, 2][i], ...sc }));
+const size = release?.available ? formatBytes(release.length, L.hreflang) : "";
+// "A {size} download" only when a release is published.
+const macPoints = h.mac.points.filter((p: { t: string }) => size || !p.t.includes("{size}")).map((p: { t: string; d: string }) => ({ ...p, t: fmt(p.t, { size }) }));
+const feature = (slug: string) => href(locale, `features/${slug}`);
+---
+<Base locale={locale} pageKey="home" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-icon rise" src="/icon-256.webp" width="96" height="96" alt="" />
+      {release && <a class="pill rise" style="--i:1" href={`${href(locale, "changelog")}#v${release.version}`}><span class="dot" aria-hidden="true"></span>{fmt(h.pill, { version: release.version })}<span aria-hidden="true">→</span></a>}
+      <h1 class="display rise" style="--i:2">{h.h1}</h1>
+      <p class="sub rise" style="--i:3" set:html={rich(h.sub)} />
+      <div class="hero-cta rise" style="--i:4">
+        <DownloadButton locale={locale} placement="hero" />
+        <a class="btn btn-ghost btn-lg" href={href(locale, "features")}>{h.ctaSecondary}</a>
+      </div>
+      <p class="hero-req rise" style="--i:5">{s.ui.requirements}</p>
+    </div>
+    <div class="hero-stage rise" style="--i:6">
+      <Stage id="hero" locale={locale} scenes={heroScenes} label={h.h1} eager seconds={5} />
+    </div>
+    <div class="ticker" aria-label={h.factsLabel}>
+      <div class="ticker-track">
+        <ul>{h.facts.map((f: string) => <li>{f}</li>)}</ul>
+        <ul aria-hidden="true">{h.facts.map((f: string) => <li>{f}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="capture">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.capture.eyebrow}</div>
+        <h2 class="h2">{h.capture.title}</h2>
+        <p class="sub" set:html={rich(h.capture.sub)} />
+      </div>
+      <div data-reveal><Stage id="capture" locale={locale} scenes={captureScenes} label={h.capture.title} /></div>
+      <Points items={h.capture.points} />
+      <p class="center-link"><a class="link-arrow" href={feature("screenshot-annotate")}>{s.ui.learnMore}<span class="sr-only">: {s.features["screenshot-annotate"].name}</span> <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="band" id="recording">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.recording.eyebrow}</div>
+        <h2 class="h2">{h.recording.title}</h2>
+        <p class="sub" set:html={rich(h.recording.sub)} />
+      </div>
+      <div data-reveal><Stage id="recording" locale={locale} scenes={recordingScenes} label={h.recording.title} /></div>
+      <Points items={h.recording.points} />
+      <p class="center-link"><a class="link-arrow" href={feature("screen-recording-gif")}>{s.ui.learnMore}<span class="sr-only">: {s.features["screen-recording-gif"].name}</span> <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="band alt" id="scrolling">
+    <div class="wrap split">
+      <div data-reveal>
+        <div class="eyebrow">{h.scrolling.eyebrow}</div>
+        <h2 class="h3">{h.scrolling.title}</h2>
+        <p class="sub" set:html={rich(h.scrolling.sub)} />
+        <Points items={h.scrolling.points} />
+        <a class="link-arrow more-link" href={feature("scrolling-capture")}>{s.ui.learnMore}<span class="sr-only">: {s.features["scrolling-capture"].name}</span> <span aria-hidden="true">→</span></a>
+      </div>
+      <div data-reveal style="--d:100ms"><Shot name="scroll" locale={locale} alt={h.scrolling.alt} sizes="(max-width: 640px) 140vw, (max-width: 1080px) 100vw, 680px" /></div>
+    </div>
+  </section>
+  <section class="band alt" id="ocr">
+    <div class="wrap split flip">
+      <div data-reveal>
+        <div class="eyebrow">{h.ocr.eyebrow}</div>
+        <h2 class="h3">{h.ocr.title}</h2>
+        <p class="sub" set:html={rich(h.ocr.sub)} />
+        <Points items={h.ocr.points} />
+        <a class="link-arrow more-link" href={feature("ocr-text-recognition")}>{s.ui.learnMore}<span class="sr-only">: {s.features["ocr-text-recognition"].name}</span> <span aria-hidden="true">→</span></a>
+      </div>
+      <div data-reveal style="--d:100ms"><Shot name="ocr" locale={locale} alt={h.ocr.alt} wall={2} sizes="(max-width: 640px) 100vw, (max-width: 1080px) 100vw, 680px" /></div>
+    </div>
+  </section>
+  <section class="band alt" id="pins">
+    <div class="wrap split">
+      <div data-reveal>
+        <div class="eyebrow">{h.pins.eyebrow}</div>
+        <h2 class="h3">{h.pins.title}</h2>
+        <p class="sub" set:html={rich(h.pins.sub)} />
+        <Points items={h.pins.points} />
+        <a class="link-arrow more-link" href={feature("pins-pixel-inspector")}>{s.ui.learnMore}<span class="sr-only">: {s.features["pins-pixel-inspector"].name}</span> <span aria-hidden="true">→</span></a>
+      </div>
+      <div data-reveal style="--d:100ms"><Shot name="inspector" locale={locale} alt={h.pins.alt} wall={4} sizes="(max-width: 640px) 100vw, (max-width: 1080px) 100vw, 680px" /></div>
+    </div>
+  </section>
+
+  <section class="band" id="guides">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.guides.eyebrow}</div>
+        <h2 class="h2">{h.guides.title}</h2>
+        <p class="sub" set:html={rich(h.guides.sub)} />
+      </div>
+      <div data-reveal><Shot name="guide" locale={locale} alt={h.guides.alt} wall={3} /></div>
+      <Points items={h.guides.points} />
+      <p class="center-link"><a class="link-arrow" href={feature("step-by-step-guides")}>{s.ui.learnMore}<span class="sr-only">: {s.features["step-by-step-guides"].name}</span> <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="band alt" id="phone">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.phone.eyebrow}</div>
+        <h2 class="h2">{h.phone.title}</h2>
+        <p class="sub" set:html={rich(h.phone.sub)} />
+      </div>
+      <Phones locale={locale} />
+      <Points items={h.phone.points} />
+      <p class="center-link"><a class="link-arrow" href={feature("iphone-android-capture")}>{s.ui.learnMore}<span class="sr-only">: {s.features["iphone-android-capture"].name}</span> <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="band" id="ai">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.ai.eyebrow}</div>
+        <h2 class="h2">{h.ai.title}</h2>
+        <p class="sub" set:html={rich(h.ai.sub)} />
+      </div>
+      <Assistants locale={locale} />
+      <Points items={h.ai.points} />
+      <p class="center-link"><a class="link-arrow" href={feature("mcp-server-cli")}>{s.ui.learnMore}<span class="sr-only">: {s.features["mcp-server-cli"].name}</span> <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="band alt" id="more">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <h2 class="h2">{h.more.title}</h2>
+        <p class="sub">{h.more.sub}</p>
+      </div>
+      <div class="more-grid" data-reveal>
+        {h.more.items.map((x: { icon: string; t: string; d: string }) => <div><Icon name={x.icon} /><h3>{x.t}</h3><p set:html={rich(x.d)} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="privacy">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.privacy.eyebrow}</div>
+        <h2 class="h2">{h.privacy.title}</h2>
+        <p class="sub" set:html={rich(h.privacy.sub)} />
+      </div>
+      <div class="grid grid-2 privacy-cards">
+        {[["mac", h.privacy.local], ["shield", h.privacy.choose]].map(([icon, box]: any, i) => (
+          <div class="card" data-reveal style={`--d:${i * 100}ms`}>
+            <h3><Icon name={icon} />{box.t}</h3>
+            <ul>{box.items.map((x: { t: string; d: string }) => <li><b>{x.t}</b> {x.d}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="fine">{h.privacy.note} <a href={href(locale, "privacy")}>{h.privacy.link}</a></p>
+    </div>
+  </section>
+
+  <section class="band alt" id="shortcuts">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div class="eyebrow">{h.mac.eyebrow}</div>
+        <h2 class="h2">{h.mac.title}</h2>
+        <p class="sub" set:html={rich(h.mac.sub)} />
+      </div>
+      <ul class="keys" data-reveal>
+        {SHORTCUTS.map(([key, combo]) => <li><kbd>{combo}</kbd><span>{s.shortcuts[key]}</span></li>)}
+      </ul>
+      <Points items={macPoints} />
+    </div>
+  </section>
+
+  <section class="band" id="compare">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <h2 class="h2">{h.compare.title}</h2>
+        <p class="sub">{h.compare.sub}</p>
+      </div>
+      <div class="grid grid-5" data-reveal>
+        {COMPARE_SLUGS.map((slug) => <a class="card" href={href(locale, `compare/${slug}`)}><h3>{s.compare.items[slug].h1}</h3><p>{s.compare.items[slug].lead}</p><span class="go">{s.ui.learnMore} →</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="faq">
+    <div class="narrow">
+      <div class="head" data-reveal>
+        <h2 class="h2">{h.faqTitle}</h2>
+      </div>
+      <Faq items={h.faq} />
+    </div>
+  </section>
+
+  <Cta locale={locale} placement="cta" />
+</Base>

@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import { localeBy, href, COMPARE_SLUGS } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const s = localeBy[locale].strings;
+const p = s.compareIndex;
+---
+<Base locale={locale} pageKey="compare">
+  <header class="wrap page-head center">
+    <Crumbs items={pageMeta(locale, "compare").crumbs} />
+    <h1>{p.h1}</h1>
+    <p class="sub">{p.sub}</p>
+  </header>
+  <section class="wrap page-media">
+    <div class="grid grid-5">
+      {COMPARE_SLUGS.map((slug) => {
+        const c = s.compare.items[slug];
+        return <a class="card" href={href(locale, `compare/${slug}`)}><h2 class="card-title">{c.h1}</h2><p>{c.lead}</p><span class="go">{s.ui.learnMore} →</span></a>;
+      })}
+    </div>
+  </section>
+</Base>

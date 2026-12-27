@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import { localeBy, fmt, formatDate, PRIVACY_UPDATED } from "../lib/site.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const L = localeBy[locale];
+const p = L.strings.privacy;
+const appcast = new URL("/appcast.xml", Astro.site).href;
+---
+<Base locale={locale} pageKey="privacy">
+  <header class="narrow page-head center">
+    <Crumbs items={pageMeta(locale, "privacy").crumbs} />
+    <h1>{p.h1}</h1>
+    <p class="note">{fmt(p.updated, { date: formatDate(PRIVACY_UPDATED, L.hreflang) })}</p>
+  </header>
+  <article class="narrow prose page-media">
+    <p class="card summary">{p.summary}</p>
+    {p.sections.map((sec: { h: string; p: string }) => <><h2>{sec.h}</h2><p>{fmt(sec.p, { appcast })}</p></>)}
+  </article>
+</Base>

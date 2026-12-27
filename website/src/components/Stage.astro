@@ -1,0 +1,46 @@
+---
+// A big rounded panel that plays through a few product scenes, with tabs, a pause button and a caption per scene.
+// Without JavaScript it shows the first scene; src/scripts/site.ts makes it live and honours reduced motion.
+import { Picture } from "astro:assets";
+import { screen, isWindowShot, FOCUS, rich, localeBy } from "../lib/site.mjs";
+interface Scene { shot: string; tab: string; caption: string; alt: string; wall?: number }
+interface Props { id: string; locale: string; scenes: Scene[]; label: string; eager?: boolean; seconds?: number }
+const { id, locale, scenes, label, eager = false, seconds = 5.5 } = Astro.props;
+const ui = localeBy[locale].strings.ui;
+const sizes = "(max-width: 640px) 140vw, (max-width: 1240px) 100vw, 1180px";
+---
+<div class="stage" data-stage style={`--dur:${seconds}s`}>
+  <div class="stage-media">
+    {scenes.map((sc, i) => {
+      const src = screen(sc.shot, locale);
+      const widths = [800, 1280, 1920, 2560].filter((w) => w <= src.width);
+      const win = isWindowShot(sc.shot);
+      const [focus, zoom] = FOCUS[sc.shot] || [];
+      const style = [focus && `--focus:${focus}`, zoom && `--zoom:${zoom}`].filter(Boolean).join(";");
+      return (
+        <figure class={`scene ${win ? `win wall-${sc.wall ?? (i % 4) + 1}` : ""} ${i === 0 ? "is-active" : ""}`} id={`${id}-p${i}`} role="tabpanel" aria-labelledby={`${id}-t${i}`} style={style || undefined}>
+          <Picture src={src} alt={sc.alt} formats={["avif", "webp"]} fallbackFormat="webp" widths={widths} sizes={sizes}
+            loading={eager && i === 0 ? "eager" : "lazy"} fetchpriority={eager && i === 0 ? "high" : "low"} decoding="async" />
+        </figure>
+      );
+    })}
+  </div>
+  <div class="stage-bar">
+    <div class="stage-controls">
+      <div class="tabs" role="tablist" aria-label={label}>
+        {scenes.map((sc, i) => (
+          <button class="tab" type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+            {sc.tab}<span class="tab-bar" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+      <button class="play" type="button" data-pause={ui.pause} data-play={ui.play} aria-label={ui.pause}>
+        <svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg>
+        <svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4a.6.6 0 0 0 .9.5l6.9-4.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="captions">
+      {scenes.map((sc, i) => <p class={`caption ${i === 0 ? "is-active" : ""}`} set:html={rich(sc.caption)} />)}
+    </div>
+  </div>
+</div>

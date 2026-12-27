@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>NeatShot</title>
+        <link>https://neatshot.app/</link>
+        <description>NeatShot updates</description>
+        <language>en</language>
+        <item>
+            <title>NeatShot 1.2.3</title>
+            <pubDate>Sun, 08 Nov 2026 13:22:36 GMT</pubDate>
+            <sparkle:version>1.2.3</sparkle:version>
+            <sparkle:shortVersionString>1.2.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>Community</h2>
+<ul>
+<li>NeatShot has a Discord server for questions, bug reports and feature requests. Join it from the app menu, the menu bar menu, or Settings › General › Community.</li>
+<li>Join Discord replaces the More Apps item in those places.</li>
+</ul>
+            ]]></description>
+            <enclosure url="https://neatshot.app/download/NeatShot-1.2.3.dmg" length="20497508" type="application/x-apple-diskimage" sparkle:edSignature="OpLqDpKhUl+JMuxGZmF0GOLARxvnKzZVygGvRXq2F2OfTf+dKYDUfDlFtv1bxgTkV/XbAVe8q2/0Aav82aluDA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.3-from-1.0.0.delta" sparkle:deltaFrom="1.0.0" length="11220062" type="application/octet-stream" sparkle:edSignature="QsYa4GpmAoF9K1dtXj3aOOyCP+BMoMiSEyIkPfh9aNhj7158CQiWwr4Irz7IlAAxetG6KjUb6eoMEd+h7iUbDw=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.3-from-1.1.0.delta" sparkle:deltaFrom="1.1.0" length="8801746" type="application/octet-stream" sparkle:edSignature="3dpFTc8wRyzrrjb9Nell73W/kQY56UA6nIsIm2jrt1u0MOA0aqJA1e2qwaXT0BmERyd52d1n3X112XPvguQ6Ag=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.3-from-1.2.0.delta" sparkle:deltaFrom="1.2.0" length="5853702" type="application/octet-stream" sparkle:edSignature="idZ6kVTGQelpOS55BkOPeF8azT+y7J3fBBPaadSZuxqZNEp1uPhXkalrA30a6bFVGNDReuKzXZ/UlLe+2nqxAA=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.3-from-1.2.1.delta" sparkle:deltaFrom="1.2.1" length="4714886" type="application/octet-stream" sparkle:edSignature="WWW8c0AiDV7nB6eW5lFbSIe1YCvg4/SUVfmHN8eOiDjXkQ1zehjc/OvuyPPTdFsCTE4qqW6CiuvMwyNUxpYvAA=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.3-from-1.2.2.delta" sparkle:deltaFrom="1.2.2" length="1062946" type="application/octet-stream" sparkle:edSignature="55z402u40uP9bBodVmi0uRkLGd1xL7dcyF58uwSLs2dyy2J7NH5SsSsFuKIoxGpVf3zzdvTcotAque+VTN7nCQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>NeatShot 1.2.2</title>
+            <pubDate>Sat, 31 Oct 2026 07:04:44 GMT</pubDate>
+            <sparkle:version>1.2.2</sparkle:version>
+            <sparkle:shortVersionString>1.2.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>Screenshots and work windows</h2>
+<ul>
+<li>Insert another screenshot into the current editor as an editable image layer: use the Layers menu or ⌘⇧I. Canceling returns to the same editor.</li>
+<li>Save, export and import named appearance presets, including screenshot backgrounds.</li>
+<li>Finder Services can annotate an image, pin it on screen or copy its recognized text.</li>
+<li>Work windows share one Dock presence. Reopening NeatShot restores the most recent editor, History or other work window, including a temporarily hidden editor.</li>
+</ul>
+<h2>Video editing and automation</h2>
+<ul>
+<li>Choose Fit to Canvas, Fill Canvas or Follow Pointer when framing a recording. Preview and exported video use the same framing.</li>
+<li>Reuse and share named video appearance presets.</li>
+<li>AI assistants and the command line can read and update video edits and export the edited recording. Revision checks protect newer edits from being overwritten.</li>
+</ul>
+<h2>Optional diagnostics</h2>
+<ul>
+<li>Two independent switches in Settings › General › Privacy &amp; Diagnostics let you share anonymous usage statistics with PostHog and send crash/error reports to Sentry.</li>
+<li>Both switches are off by default, including after an upgrade. You can turn either off at any time.</li>
+<li>Reports exclude screenshots, recordings, OCR text, user file paths and error descriptions. Usage events contain fixed feature names and app/system versions; diagnostics contain error codes and native crash stacks.</li>
+<li>See the updated privacy policy for the services, processing location and controls.</li>
+</ul>
+            ]]></description>
+            <enclosure url="https://neatshot.app/download/NeatShot-1.2.2.dmg" length="20500653" type="application/x-apple-diskimage" sparkle:edSignature="/NeG6FTQpXmUvIPstgHV5yY4zsXZ5rTdSvaJKkgKXcsJcGiTPUAgLw08OHx/noswbuwtnj6Num8PHxNsrtcTBA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.2-from-1.0.0.delta" sparkle:deltaFrom="1.0.0" length="11215722" type="application/octet-stream" sparkle:edSignature="ZDzLtscrB2H3sfLf6hmwBvLBkiSKuu4LMT6F0IcaFS4MoZJH757Mzy11s+rOwUGakp9MC7LMX9GLeBZgD5cfBA=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.2-from-1.1.0.delta" sparkle:deltaFrom="1.1.0" length="8801582" type="application/octet-stream" sparkle:edSignature="psB1u8Iw9jrUR1N8ml+56S/V/uVHAFlsnhJwQPuAuzIut8Poq2jW3CqXsJy83vlT8hKzu5Y9Sp3+E7Z/DcHRBA=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.2-from-1.2.0.delta" sparkle:deltaFrom="1.2.0" length="5834954" type="application/octet-stream" sparkle:edSignature="4HQGakyj491lRlWxt8RKuP/kSg6x+crw1aF3KG+scDmHhWxty8aJucL/Ka4qICMKjZ0pQ0SPzR6HVP5NMvIyAg=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.2-from-1.2.1.delta" sparkle:deltaFrom="1.2.1" length="4714022" type="application/octet-stream" sparkle:edSignature="hZuzdSC/tBvZMZFevMJRTcqAiSumkabbPEaToApjW8e8XUv/KWNrrtGL5IJt5ya6EtBQj9QDU9N2iPmFtB44BQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>NeatShot 1.2.1</title>
+            <pubDate>Tue, 27 Oct 2026 15:35:37 GMT</pubDate>
+            <sparkle:version>1.2.1</sparkle:version>
+            <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>Fixes</h2>
+<ul>
+<li>Fixed a crash that could close NeatShot while you selected an area, when the magnifier was drawn while another capture was being saved.</li>
+<li>When the disk is too full to save a capture, NeatShot says so and what to do.</li>
+</ul>
+<h2>Screenshots</h2>
+<ul>
+<li>Print a capture: ⌘P in the editor, or Print… in History and the quick overlay.</li>
+<li>Window Shadow: turn a window capture's shadow on or off in the editor.</li>
+<li>Annotate Clipboard Image opens a copied picture in the editor, from the menu bar or a shortcut.</li>
+<li>⌘D duplicates an annotation, 1–7 pick a color, and [ and ] change the size or blur strength.</li>
+<li>Hold ⌘ while drawing with the highlighter to keep it from snapping to text.</li>
+<li>Ask for Name has a Discard button, and the editor opens faster.</li>
+</ul>
+<h2>Recording</h2>
+<ul>
+<li>Exports show a Finishing… step, and MP4s are written so they start playing sooner on the web.</li>
+</ul>
+<h2>Share links and spoken labels</h2>
+<ul>
+<li>Copy Link copies the link as soon as the upload starts. Until the file arrives, the link's page says it's still uploading.</li>
+<li>Spoken labels appear about a second after you stop talking. On macOS 26, they use on-device recognition when Soniox can't be reached.</li>
+</ul>
+<h2>Setup and settings</h2>
+<ul>
+<li>A Shortcuts page in Settings lists every NeatShot shortcut, warns when macOS or another app uses the same keys, and can restore the defaults.</li>
+<li>The first-run guide adds a Capture Style step, and NeatShot explains why before macOS asks for a permission.</li>
+<li>A What's New card on Home, until you hide it.</li>
+<li>More neatshot:// actions for Shortcuts and launchers, such as capture-window, scrolling-capture, record-screen and open-from-clipboard.</li>
+</ul>
+            ]]></description>
+            <enclosure url="https://neatshot.app/download/NeatShot-1.2.1.dmg" length="14602327" type="application/x-apple-diskimage" sparkle:edSignature="mQbSf0p6EifuwIFR0XnSruxdzoFYnkWZpMlDfpwSnW485Yxa6zzssIoqkS7vpfL4H/04A2DMQxTWBA/hybgSDw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.1-from-1.0.0.delta" sparkle:deltaFrom="1.0.0" length="8215906" type="application/octet-stream" sparkle:edSignature="CjmlrQp1t9ZuOktQuI4qMCtsToDOxqOJEdrUd4T1mkvZVCoNGupfVF6WllOnHRMM6T7dHBrzt5OdGIyS+gnqDA=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.1-from-1.1.0.delta" sparkle:deltaFrom="1.1.0" length="5741846" type="application/octet-stream" sparkle:edSignature="mi/iHmeL2KQ6o+hVuY/MXsfMYwgYjQfNumm4fupLQHW0GhVl3ash7myvdRYIAIRSvWbE09NOb82hJNk4QopbCQ=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.1-from-1.2.0.delta" sparkle:deltaFrom="1.2.0" length="2636758" type="application/octet-stream" sparkle:edSignature="b0MySWifFgfx30/z1AQPY4rH/s1lgMjyuRyYL74k9wqIuc2EsSv7Yr07Os2yzL51o5zUHjE48yn3LW/A90FGDA=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>NeatShot 1.2.0</title>
+            <pubDate>Mon, 26 Oct 2026 14:46:16 GMT</pubDate>
+            <sparkle:version>1.2.0</sparkle:version>
+            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>Share links</h2>
+<ul>
+<li>Copy Link uploads a capture or recording to NeatShot Cloud and copies a link to it. Links expire after 1 day, and you can delete them sooner in Settings › Sharing.</li>
+<li>Nothing is uploaded until you choose Copy Link. The first time, NeatShot asks first and says what it sends.</li>
+<li>The quick overlay has Copy Link too (⌘L). Share… opens the macOS share sheet.</li>
+</ul>
+<h2>Spoken labels</h2>
+<ul>
+<li>Speak After Each Shape: draw an arrow, line, rectangle, ellipse or step, say what it's for, and NeatShot adds your words as a text label beside it, in the editor and the capture overlay.</li>
+<li>It's off until you allow the microphone. Your voice streams from your Mac to Soniox, a speech-to-text service, only to become text, and NeatShot keeps no audio. Turn it off in Settings › Annotation › Spoken Labels.</li>
+</ul>
+<h2>Recording editor</h2>
+<ul>
+<li>Motion blur on fast moves, with an amount you set.</li>
+<li>The camera is recorded beside the screen, so its bubble can be moved, resized, reshaped and mirrored after recording.</li>
+<li>Masks blur, pixelate or highlight part of a recording for as long as you choose.</li>
+<li>Speed Up Typing finds long stretches of typing and plays them at 2×.</li>
+<li>Keystrokes and click rings are drawn by the editor, so you can change or hide them after recording. Clicks can make a sound.</li>
+<li>Even Out Voice, Reduce Noise, and a volume for the microphone and system audio.</li>
+<li>Markers you add while recording show on the timeline.</li>
+<li>Export at up to 120 fps, and keep HDR in HEVC exports of HDR recordings.</li>
+</ul>
+<h2>Recording</h2>
+<ul>
+<li>Record at 120 fps.</li>
+<li>Record in HDR on an HDR display (Settings › Video Recording).</li>
+<li>Speaker notes beside what you record. They scroll by themselves and stay out of the video.</li>
+<li>Resize a window to a 16:9 size before you record it.</li>
+</ul>
+<h2>Screenshots</h2>
+<ul>
+<li>A new Line tool (L), the eleventh annotation tool.</li>
+<li>Arrows come in four styles: tapered, straight, double-headed and curved, with a bend you can drag.</li>
+<li>Rectangles and ellipses can be an outline, a translucent fill or a solid fill that hides what's under it.</li>
+<li>Mosaic can be brushed or dragged as a box, and its blocks are shuffled so it can't be matched back to the text it covers.</li>
+<li>Step counters can use numbers, capital letters or lowercase letters.</li>
+<li>Six text styles (plain, white, color block, outlined, shadow and marker), and text boxes you can resize so the text wraps.</li>
+<li>Spotlight can be round, and the highlighter can snap to lines of text.</li>
+<li>Pick a color from anywhere on screen.</li>
+<li>Select an aspect ratio or an exact size, and freeze the screen while you select.</li>
+<li>New shortcuts: Capture Previous Area, Self-Timer Capture, Edit Last Capture and Restore Recently Closed.</li>
+</ul>
+<h2>Editing and Beautify</h2>
+<ul>
+<li>Six generated wallpapers, or your own picture as the background, and new 3:2, 5:4, 4:5 and 9:16 ratios.</li>
+<li>Save your own Beautify styles as presets, and use Auto Balance to crop to the content with even margins.</li>
+<li>Crop to a ratio, rotate (⌘L, ⌘R) and flip, resize, and export at 25%, 50%, 75% or 100% with Image Size.</li>
+<li>Open Image… annotates any picture, and Add Image… puts another picture on a capture.</li>
+<li>Drag the finished image from the editor straight into another app. Save as WebP.</li>
+</ul>
+            ]]></description>
+            <enclosure url="https://neatshot.app/download/NeatShot-1.2.0.dmg" length="14040760" type="application/x-apple-diskimage" sparkle:edSignature="nwsAlPgTnlabYKjlFEIYlX+MSCVmaKkF8cWV+GER2oxRh5bfSntoKsxuc40FQOtta2wGC483zfpgY+0M05chAA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.0-from-1.0.0.delta" sparkle:deltaFrom="1.0.0" length="7694782" type="application/octet-stream" sparkle:edSignature="a6ykXWAsaKrnggqQXg1k+o9oVjXiZq/RaDBMFmgppcfeYAZmU//DNSRrIQK5UzP2aaHYkGKZolwB9Gvh6Aa4BA=="/>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.2.0-from-1.1.0.delta" sparkle:deltaFrom="1.1.0" length="5154370" type="application/octet-stream" sparkle:edSignature="TpgKRGFqYarOPNb1+dZ7brcrLIu3A8JhNE+7cCf5JGmp06pO1xxyF80s5LphspyUhjizfcsnJ/2q0zvHmnqwBA=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>NeatShot 1.1.0</title>
+            <pubDate>Sun, 25 Oct 2026 13:42:34 GMT</pubDate>
+            <sparkle:version>1.1.0</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>Phone capture</h2>
+<ul>
+<li>Show a connected iPhone or iPad live over USB, take screenshots with an optional device frame, and record its screen with the phone's sound. Android phones work too when USB debugging is on.</li>
+<li>Compact mode shrinks the window to just the phone, floating above other windows, with controls when you hover it.</li>
+</ul>
+<h2>Smaller images</h2>
+<ul>
+<li>Saved, copied, dragged and exported screenshots are compressed automatically, on your Mac. Choose Smaller, Balanced, Best Quality or Lossless in Settings › Saving, or turn it off.</li>
+</ul>
+<h2>Recording and capturing</h2>
+<ul>
+<li>A redesigned recording setup bar, countdown and recording controls.</li>
+<li>Smoother, faster capture overlay, toolbar, pins and quick panel, with Reduce Motion and Reduce Transparency respected.</li>
+<li>Floating app panels, such as launchers, can now be selected as windows.</li>
+</ul>
+<h2>Everything else</h2>
+<ul>
+<li>A redesigned main window and Settings.</li>
+<li>AI assistants can take screenshots and recordings through NeatShot's MCP server, and a <code>neatshot</code> command line tool is included. Both are off until you turn them on.</li>
+<li>Settings › General lists the open source libraries NeatShot includes and their licenses.</li>
+<li>Updates download only what changed when possible.</li>
+</ul>
+            ]]></description>
+            <enclosure url="https://neatshot.app/download/NeatShot-1.1.0.dmg" length="10128821" type="application/x-apple-diskimage" sparkle:edSignature="3KlX7SdsESzp+XA3eQ6vtWa5d567/UNBz2fnLotFu9W5a8SsM5HyVIRegiFDW7u+bWt3RBp0S1b/6SvULfIZDw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://neatshot.app/download/NeatShot-1.1.0-from-1.0.0.delta" sparkle:deltaFrom="1.0.0" length="4136114" type="application/octet-stream" sparkle:edSignature="cbJxQ9ey97SjpZZ/1yBlvvWREFz2kTTWN2qn11NItYptANJFEm4dmRznTjld6rPsXOgO+sqxdilLra6EsbKVDg=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>NeatShot 1.0.0</title>
+            <pubDate>Sat, 24 Oct 2026 03:04:05 GMT</pubDate>
+            <sparkle:version>1.0.0</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>The first public release of NeatShot, a native macOS menu-bar app for screenshots and screen recordings.</p>
+<h2>Capture</h2>
+<ul>
+<li>Area, window, full screen and scrolling captures, with a pixel magnifier, window detection and capture delays.</li>
+<li>Ten annotation tools, a non-destructive editor with backgrounds and frames, and pinned screenshots that float above other windows.</li>
+<li>On-device text and QR code recognition with Vision; nothing is uploaded.</li>
+</ul>
+<h2>Record</h2>
+<ul>
+<li>Screen recordings as MP4 or GIF with optional microphone, camera bubble, click rings and keystrokes, plus a trim and export editor.</li>
+<li>Step-by-step tutorials recorded from your clicks, exported as HTML, Markdown or PDF.</li>
+</ul>
+<h2>Everything else</h2>
+<ul>
+<li>Searchable history, global shortcuts and URL automation.</li>
+<li>English, Simplified Chinese, Traditional Chinese and Japanese.</li>
+<li>Automatic updates.</li>
+</ul>
+            ]]></description>
+            <enclosure url="https://neatshot.app/download/NeatShot-1.0.0.dmg" length="6595890" type="application/x-apple-diskimage" sparkle:edSignature="R89CYfv0bNVUu+Fux7co182y8NAws7Pj6RdyWNRFxsKTgBORNNAAJoCzsoAOIast1ROvLjjGjbyJarnP8RckDg=="/>
+        </item>
+    </channel>
+</rss>

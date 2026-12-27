@@ -1,0 +1,45 @@
+---
+import { getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Shot from "../components/Shot.astro";
+import { localeBy, ogPath, shot, fmt, SITE_NAME, ICON_1024 } from "../lib/site.mjs";
+import { SOURCE_NAME } from "../site.config.mjs";
+import { pageMeta } from "../lib/pages.mjs";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const s = localeBy[locale].strings;
+const p = s.press;
+const SHOTS = ["overlay", "beautify", "video-editor", "scroll", "ocr", "guide", "inspector", "history"];
+const full = await Promise.all(SHOTS.map(async (k) => ({ k, url: (await getImage({ src: shot(k, locale), format: "png" })).src })));
+---
+<Base locale={locale} pageKey="press">
+  <header class="narrow page-head center">
+    <Crumbs items={pageMeta(locale, "press").crumbs} />
+    <h1>{p.h1}</h1>
+    <p class="sub">{p.sub}</p>
+  </header>
+  <section class="narrow page-media">
+    <h2 class="h4 sec-title">{p.factsTitle}</h2>
+    <dl class="dl">{p.facts.map((r: { k: string; v: string }) => <><dt>{r.k}</dt><dd>{r.v}</dd></>)}</dl>
+    {/* The note spells out the capitals of the original name, so it only applies to it. */}
+    {SITE_NAME === SOURCE_NAME && <p class="note" style="margin-top:12px">{p.nameNote}</p>}
+  </section>
+  <section class="narrow prose section">
+    <h2>{p.shortTitle}</h2>
+    <p>{p.short}</p>
+    <h2>{p.longTitle}</h2>
+    <p>{p.long}</p>
+  </section>
+  <section class="section wrap">
+    <h2 class="h4 sec-title">{p.assetsTitle}</h2>
+    <div class="grid grid-3">
+      <a class="card" href={ICON_1024} download><img src={ICON_1024} width="120" height="120" alt={`${SITE_NAME} app icon`} loading="lazy" /><h3 style="margin-top:14px">{p.icon}</h3></a>
+      <a class="card" href={ogPath(locale, "home")} download><img src={ogPath(locale, "home")} width="1200" height="630" alt="" loading="lazy" style="border-radius:10px" /><h3 style="margin-top:14px">{p.ogCard}</h3></a>
+    </div>
+    <h3 class="sec-title sub-title">{p.shots}</h3>
+    <div class="grid grid-2">
+      {full.map(({ k, url }) => <a href={url} download><Shot name={k} locale={locale} light alt={fmt(s.ui.screenshotAlt, { name: k })} widths={[640, 960]} sizes="(max-width: 640px) 100vw, 540px" /></a>)}
+    </div>
+  </section>
+</Base>

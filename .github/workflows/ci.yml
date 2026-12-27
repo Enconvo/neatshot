@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS build, kit, l10n & checks
+    # Sources use macOS 26 SDK APIs (SpeechAnalyzer / SpeechTranscriber).
+    runs-on: macos-26
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          xcrun --show-sdk-version --sdk macosx
+          xcrun --show-sdk-path --sdk macosx
+
+      - name: Check localizations
+        run: python3 -B scripts/l10n.py check
+
+      - name: Build standalone NeatShotKit
+        run: swift build --package-path Packages/NeatShotKit
+
+      - name: Build Debug app (ad-hoc, no telemetry config)
+        env:
+          ENSHOT_SIGNING_IDENTITY: '-'
+        run: |
+          zsh scripts/build-debug.sh
+          test ! -e build/Debug/NeatShot.app/Contents/Resources/Observability.plist
+          if /usr/libexec/PlistBuddy -c 'Print :SUFeedURL' build/Debug/NeatShot.app/Contents/Info.plist 2>/dev/null; then
+            echo "Unexpected SUFeedURL in Debug Info.plist" >&2
+            exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c 'Print :ShareServer' build/Debug/NeatShot.app/Contents/Info.plist 2>/dev/null; then
+            echo "Unexpected ShareServer in Debug Info.plist" >&2
+            exit 1
+          fi
+
+      - name: Run named test suites
+        env:
+          ENSHOT_TEST_ONLY: Observability,AppWindows,Localization,MCP,ImageCompression,WebP,ShareLink,OpenImage,SpokenLabels,EmbeddedCapture
+        run: zsh Tests/run.sh
+
+  cloud-share:
+    name: Share Worker tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud/share
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloud/share/package-lock.json
+
+      - name: Install and test
+        run: npm ci && npm test
+
+  cloud-voice:
+    name: Voice Worker tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud/voice
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloud/voice/package-lock.json
+
+      - name: Install and test
+        run: npm ci && npm test
+
+  website:
+    name: Website build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install and build
+        run: npm ci && npm run build

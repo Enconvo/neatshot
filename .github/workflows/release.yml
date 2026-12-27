@@ -1,0 +1,57 @@
+name: Build & Release NeatShot
+
+# A build check only. Public releases are compiled, signed with the Developer ID, notarized and added to the
+# Sparkle appcast on the maintainer's Mac (Developer ID certificate, notarytool profile and Sparkle EdDSA key
+# live in the release Mac's keychain), then published with the website. This runner has none of them, so its
+# ad-hoc signed artifacts can't be notarized and can't install Sparkle updates.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    # Sources use macOS 26 SDK APIs (SpeechAnalyzer / SpeechTranscriber).
+    runs-on: macos-26
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Print Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          xcrun --show-sdk-version --sdk macosx
+          xcrun --show-sdk-path --sdk macosx
+
+      - name: Build Universal App & Package DMG/ZIP
+        # No private certificate is installed on the public runner. Local builds
+        # use the stable Developer ID by default to preserve privacy permissions.
+        env:
+          ENSHOT_SIGNING_IDENTITY: '-'
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export ENSHOT_VERSION="${GITHUB_REF_NAME#v}"; fi
+          chmod +x ./build.sh
+          ./build.sh
+          test ! -e build/Release/NeatShot.app/Contents/Resources/Observability.plist
+          if /usr/libexec/PlistBuddy -c 'Print :SUFeedURL' build/Release/NeatShot.app/Contents/Info.plist 2>/dev/null; then
+            echo "Unexpected SUFeedURL in generic Release Info.plist" >&2
+            exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c 'Print :ShareServer' build/Release/NeatShot.app/Contents/Info.plist 2>/dev/null; then
+            echo "Unexpected ShareServer in generic Release Info.plist" >&2
+            exit 1
+          fi
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeatShot-macOS-Universal
+          path: |
+            dist/*.dmg
+            dist/*.zip

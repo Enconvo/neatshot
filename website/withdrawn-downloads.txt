@@ -1,0 +1,4 @@
+# DMG file names that were published by mistake or pulled; their /download/ URLs redirect to the download page.
+# A name here stops redirecting once it is the approved release in public/appcast.xml again.
+ENShot-1.0.0.dmg
+ENShot-latest.dmg

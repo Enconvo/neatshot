@@ -1,0 +1,53 @@
+# NeatShot Cloud share links, served at share.neatshot.app. A Worker of its own, apart from the site's Pages project
+# ("enshot"), so a site deploy never touches it and user files never share an origin with neatshot.app.
+#
+# First deploy, from this folder (the D1 database and the custom domain are created once):
+#   npm ci
+#   npx wrangler d1 create neatshot-share --location apac    # paste the database_id it prints below
+#   npx wrangler d1 migrations apply neatshot-share --remote
+#   npx wrangler deploy                                      # also adds share.neatshot.app (DNS record, certificate)
+#   openssl rand -base64 32 | npx wrangler secret put HASH_SALT
+#   security add-generic-password -a neatshot-share -s neatshot-share-admin -w "$(openssl rand -hex 24)"
+#   security find-generic-password -s neatshot-share-admin -w | npx wrangler secret put ADMIN_TOKEN
+#   npx wrangler r2 bucket lifecycle add neatshot-share backstop --expire-days 2 --abort-multipart-days 1 -y
+# Uploads answer 503 until HASH_SALT is set. The lifecycle rule only backs up the cron (2 days > the 1-day links). Later deploys: npx wrangler d1 migrations apply neatshot-share --remote (when migrations/ changed), then
+# npx wrangler deploy. Tests: npm test in this folder (vitest in workerd).
+name = "neatshot-share"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "share.neatshot.app", custom_domain = true }]
+
+# No request logs: links, files and addresses aren't recorded anywhere.
+[observability]
+enabled = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "neatshot-share"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "neatshot-share"
+database_id = "00000000-0000-0000-0000-000000000000" # yours, from: npx wrangler d1 create
+migrations_dir = "migrations"
+
+# Limits (see src/formats.js). Secrets, set with wrangler secret put: HASH_SALT (required for uploads and reports),
+# ADMIN_TOKEN (the moderation endpoints in src/api.js; off without it).
+[vars]
+UPLOADS_ENABLED = "true"
+MAX_IMAGE_MB = "25"
+MAX_GIF_MB = "50"
+MAX_VIDEO_MB = "500"
+INSTALL_UPLOADS_PER_HOUR = "30"
+INSTALL_UPLOADS_PER_DAY = "200"
+INSTALL_MB_PER_DAY = "2048"
+ADDRESS_UPLOADS_PER_HOUR = "60"
+ADDRESS_UPLOADS_PER_DAY = "400"
+ADDRESS_MB_PER_DAY = "4096"
+GLOBAL_GB_PER_DAY = "50"
+HIDE_AFTER_REPORTS = "3"

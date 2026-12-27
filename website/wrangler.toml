@@ -1,0 +1,10 @@
+# Cloudflare Pages project "enshot" (serves neatshot.app).
+name = "enshot"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-05-01"
+
+# Download and update-check counts (functions/_middleware.js; schema in migrations/).
+[[d1_databases]]
+binding = "STATS"
+database_name = "neatshot-stats"
+database_id = "00000000-0000-0000-0000-000000000000" # yours, from: npx wrangler d1 create

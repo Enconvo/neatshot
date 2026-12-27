@@ -471,6 +471,33 @@ private func videoEditorWindowChecks() throws {
     check((editor.timeline.microphone?.max() ?? 0) > 0.5, "the microphone waveform shows the tone")
     check(window.contentView?.descendant("video.subtitle", as: NSTextField.self)?.stringValue.contains("960 × 540") == true, "the header shows the recording's size")
 
+    // Legacy scroll bar (17 pt, as on a Mac with a mouse): video.pane.look's 7-column swatch grid must fit inside its clip view.
+    window.contentView?.layoutSubtreeIfNeeded()
+    if let lookPane = window.contentView?.descendant("video.pane.look"),
+       let lookScroll = lookPane.allSubviews.compactMap({ $0 as? NSScrollView }).first,
+       let lookGrid = lookPane.allSubviews.compactMap({ $0 as? NSGridView }).first {
+        let previousStyle = lookScroll.scrollerStyle
+        let previousAutohides = lookScroll.autohidesScrollers
+        lookScroll.scrollerStyle = .legacy
+        lookScroll.autohidesScrollers = false
+        lookScroll.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+        let clipWidth = lookScroll.contentView.bounds.width
+        let documentWidth = lookScroll.documentView?.frame.width ?? .infinity
+        let gridFrame = lookGrid.convert(lookGrid.bounds, to: lookScroll.contentView)
+        check(clipWidth < lookScroll.bounds.width
+              && documentWidth <= clipWidth + 0.5
+              && gridFrame.maxX <= clipWidth - 19
+              && lookGrid.fittingSize.width <= clipWidth - 40,
+              "with a legacy scroll bar, video.pane.look's background swatch grid fits inside its clip view (grid \(Int(lookGrid.fittingSize.width)) pt, doc \(Int(documentWidth)) pt, clip \(Int(clipWidth)) pt)")
+        lookScroll.scrollerStyle = previousStyle
+        lookScroll.autohidesScrollers = previousAutohides
+        lookScroll.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+    } else {
+        check(false, "video.pane.look has a vertical scroll view and background swatch grid")
+    }
+
     // Keys: I and O trim at the playhead, arrows step.
     editor.seek(to: 1)
     check(editor.handleKey(keyEvent("i", code: 34, window: window)) && editor.edit.start == 1 && library.edits[id]?.start == 1, "I sets and saves the start")

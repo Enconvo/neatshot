@@ -868,7 +868,8 @@ final class EditorBeautifyPane: NSView {
         editorTag(windowShadowSwitch, "editor.beautify.windowShadow")
         windowShadowNote.maximumNumberOfLines = 2
         windowShadowNote.lineBreakMode = .byWordWrapping
-        windowShadowNote.preferredMaxLayoutWidth = 260
+        // 300 − 32 − 17 = 251 pt with a 17 pt legacy scroll bar.
+        windowShadowNote.preferredMaxLayoutWidth = 250
         editorTag(windowShadowNote, "editor.beautify.windowShadowNote")
         let windowShadowLine = NSStackView.horizontal([sectionTitle(L("Window Shadow")), Spacer(), windowShadowSwitch], spacing: 8)
         let windowShadowBlock = NSStackView.vertical([windowShadowLine, windowShadowNote], spacing: 6)
@@ -891,7 +892,8 @@ final class EditorBeautifyPane: NSView {
             while rowViews.count < 6 { rowViews.append(NSGridCell.emptyContentView) }
             return rowViews
         })
-        grid.rowSpacing = 8; grid.columnSpacing = 8
+        // 6 × 36 + 5 × 6 = 246 pt, leaving room inside the 251 pt column when a 17 pt legacy scroll bar shows.
+        grid.rowSpacing = 8; grid.columnSpacing = 6
         // Generated wallpapers, then the person's own picture.
         wallpaperSwatches = BeautifyWallpaper.allCases.enumerated().map { index, wallpaper in
             let swatch = EditorBackgroundSwatch(name: wallpaper.title) { rect in wallpaper.draw(in: rect) }
@@ -913,7 +915,8 @@ final class EditorBeautifyPane: NSView {
             while rowViews.count < 6 { rowViews.append(NSGridCell.emptyContentView) }
             return rowViews
         })
-        wallpaperGrid.rowSpacing = 8; wallpaperGrid.columnSpacing = 8
+        // 6 × 36 + 5 × 6 = 246 pt, leaving room inside the 251 pt column when a 17 pt legacy scroll bar shows.
+        wallpaperGrid.rowSpacing = 8; wallpaperGrid.columnSpacing = 6
         // Fixed columns: the stack is wider than six swatches, and a grid without them may stretch one.
         for column in 0..<6 { grid.column(at: column).width = 36; wallpaperGrid.column(at: column).width = 36 }
         let backgroundBlock = NSStackView.vertical([fieldLabel(L("Background")), grid, fieldLabel(L("Wallpaper")), wallpaperGrid], spacing: 8)
@@ -1439,7 +1442,8 @@ final class EditorInfoPane: NSView, NSTextFieldDelegate {
         textCard.size(height: 180)
         noText.maximumNumberOfLines = 4
         noText.lineBreakMode = .byWordWrapping
-        noText.preferredMaxLayoutWidth = 260
+        // 300 − 32 − 17 = 251 pt with a 17 pt legacy scroll bar.
+        noText.preferredMaxLayoutWidth = 250
         copyText.target = self; copyText.action = #selector(copyRecognizedText)
         reveal.target = self; reveal.action = #selector(revealInFinder)
         editorTag(copyText, "editor.info.copyText"); editorTag(reveal, "editor.info.reveal")

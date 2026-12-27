@@ -499,6 +499,34 @@ private func runBeautifyEditorChecks() throws {
     check(delete?.title == L("Delete Preset"), "a saved preset's menu deletes it")
     if let delete, let action = delete.action { NSApp.sendAction(action, to: delete.target, from: delete) }
     check(AppSettings.shared.beautifyPresets.isEmpty && content.descendant("editor.beautify.saved.0") == nil, "deleting a preset removes its pill")
+
+    // Legacy scroll bar (17 pt, as on a Mac with a mouse): both 6-column swatch grids must fit inside the clip view.
+    window.contentView?.layoutSubtreeIfNeeded()
+    let beautifyScroll = pane.allSubviews.compactMap { $0 as? NSScrollView }.first
+    let swatchGrids = pane.allSubviews.compactMap { $0 as? NSGridView }.filter { $0.numberOfColumns == 6 }
+    if let beautifyScroll, swatchGrids.count == 2 {
+        let previousStyle = beautifyScroll.scrollerStyle
+        let previousAutohides = beautifyScroll.autohidesScrollers
+        beautifyScroll.scrollerStyle = .legacy
+        beautifyScroll.autohidesScrollers = false
+        beautifyScroll.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+        let clipWidth = beautifyScroll.contentView.bounds.width
+        let documentWidth = beautifyScroll.documentView?.frame.width ?? .infinity
+        let fits = swatchGrids.allSatisfy { grid in
+            let frame = grid.convert(grid.bounds, to: beautifyScroll.contentView)
+            return frame.maxX <= clipWidth - 15 && grid.fittingSize.width <= clipWidth - 32
+        }
+        check(clipWidth < beautifyScroll.bounds.width && documentWidth <= clipWidth + 0.5 && fits,
+              "with a legacy scroll bar, editor.pane.beautify's swatch grids fit inside the clip view (grids \(swatchGrids.map { Int($0.fittingSize.width) }), doc \(Int(documentWidth)) pt, clip \(Int(clipWidth)) pt)")
+        beautifyScroll.scrollerStyle = previousStyle
+        beautifyScroll.autohidesScrollers = previousAutohides
+        beautifyScroll.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+    } else {
+        check(false, "editor.pane.beautify has a vertical scroll view and two 6-column swatch grids")
+    }
+
     controller.selectInspector(.annotate)
     window.close()
 }

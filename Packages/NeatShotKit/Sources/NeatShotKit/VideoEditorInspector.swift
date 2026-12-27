@@ -281,7 +281,8 @@ final class VideoLookPane: NSView {
             while row.count < columns { row.append(NSGridCell.emptyContentView) }
             return row
         })
-        grid.rowSpacing = 8; grid.columnSpacing = 9
+        // 7 × 30 + 6 × 7 = 252 pt, leaving room inside the 258 pt column when a 17 pt legacy scroll bar shows.
+        grid.rowSpacing = 8; grid.columnSpacing = 7
         for index in 0..<grid.numberOfColumns { grid.column(at: index).width = VideoBackdropSwatch.side }
         grid.setContentHuggingPriority(.required, for: .horizontal)
         let background = NSStackView.vertical([VideoInspector.caption(L("Background")), grid], spacing: 8)

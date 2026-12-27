@@ -166,6 +166,41 @@ private func runPixelInspectorChecks() throws {
     try snapshot(inspectorUI, name: "pixel-inspector")
     inspectorUI.window?.appearance = NSAppearance(named: .aqua)
     try snapshot(inspectorUI, name: "pixel-inspector-light")
+
+    // Legacy scroll bar (17 pt, as on a Mac with a mouse): PixelInspector's sidebar must follow the clip view's width
+    // so the stack and every visible subview fit inside the clip view without constraint conflicts.
+    if let inspectorWindow = inspectorUI.window,
+       let swatch = inspectorWindow.contentView?.descendant("inspector.swatch"),
+       let sidebarScroll = swatch.enclosingScrollView,
+       let document = sidebarScroll.documentView,
+       let sidebarStack = document.subviews.compactMap({ $0 as? NSStackView }).first {
+        let previousStyle = sidebarScroll.scrollerStyle
+        let previousAutohides = sidebarScroll.autohidesScrollers
+        sidebarScroll.scrollerStyle = .legacy
+        sidebarScroll.autohidesScrollers = false
+        sidebarScroll.tile()
+        inspectorWindow.contentView?.layoutSubtreeIfNeeded()
+        let clipWidth = sidebarScroll.contentView.bounds.width
+        let overflowed = document.allSubviews.filter { view in
+            guard !view.isHiddenOrHasHiddenAncestor, view.bounds.width > 0 else { return false }
+            let rect = view.convert(view.bounds, to: sidebarScroll.contentView)
+            return rect.minX < -0.5 || rect.maxX > clipWidth + 0.5
+        }
+        let sectionsMatch = sidebarStack.arrangedSubviews.allSatisfy { abs($0.frame.width - (clipWidth - 40)) <= 0.5 }
+        check(clipWidth < sidebarScroll.bounds.width
+              && abs(document.frame.width - clipWidth) <= 0.5
+              && abs(sidebarStack.frame.width - clipWidth) <= 0.5
+              && sectionsMatch
+              && overflowed.isEmpty,
+              "with a legacy scroll bar, PixelInspector's sidebar fits inside its clip view (stack \(Int(sidebarStack.frame.width)) pt, clip \(Int(clipWidth)) pt, sections \(sidebarStack.arrangedSubviews.map { Int($0.frame.width) }), overflowed \(overflowed.count))")
+        sidebarScroll.scrollerStyle = previousStyle
+        sidebarScroll.autohidesScrollers = previousAutohides
+        sidebarScroll.tile()
+        inspectorWindow.contentView?.layoutSubtreeIfNeeded()
+    } else {
+        check(false, "PixelInspector has a sidebar scroll view with a document stack")
+    }
+
     inspectorUI.close()
 }
 

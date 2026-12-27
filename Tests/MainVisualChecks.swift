@@ -140,6 +140,44 @@ func runMainVisualChecks() throws {
         library.setRange(.anyTime)
         library.setFilter(.all)
     }
+
+    // Legacy scroll bar (17 pt, as on a Mac with a mouse): LibraryInspector fits inside its clip view and wraps
+    // multi-line detail values ("PNG … · editable project") at their real column width without cutting off lines.
+    library.setFilter(.scrolling)
+    window.contentView?.layoutSubtreeIfNeeded()
+    if let inspector = window.contentView?.descendant("library.inspector"),
+       let inspectorScroll = inspector.allSubviews.compactMap({ $0 as? NSScrollView }).first {
+        let previousStyle = inspectorScroll.scrollerStyle
+        let previousAutohides = inspectorScroll.autohidesScrollers
+        inspectorScroll.scrollerStyle = .legacy
+        inspectorScroll.autohidesScrollers = false
+        inspectorScroll.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+        let clipWidth = inspectorScroll.contentView.bounds.width
+        let documentWidth = inspectorScroll.documentView?.frame.width ?? .infinity
+        let infoGrid = inspector.allSubviews.compactMap({ $0 as? NSGridView }).first { grid in
+            grid.numberOfColumns == 2 && (0..<grid.numberOfRows).contains { (grid.row(at: $0).cell(at: 0).contentView as? NSTextField)?.stringValue == L("File") }
+        }
+        let fileValue = infoGrid.flatMap { grid in
+            (0..<grid.numberOfRows).first { (grid.row(at: $0).cell(at: 0).contentView as? NSTextField)?.stringValue == L("File") }
+                .flatMap { grid.row(at: $0).cell(at: 1).contentView as? NSTextField }
+        }
+        let inspectorClipped = clippedText(in: inspector)
+        let inspectorOverlaps = overlaps(in: inspector)
+        check(clipWidth < inspectorScroll.bounds.width
+              && documentWidth <= clipWidth + 0.5
+              && fileValue != nil
+              && inspectorClipped.isEmpty
+              && inspectorOverlaps.isEmpty,
+              "with a legacy scroll bar, LibraryInspector fits its clip view and wraps details without clipping (doc \(Int(documentWidth)) pt, clip \(Int(clipWidth)) pt, clipped \(inspectorClipped), overlaps \(inspectorOverlaps))")
+        inspectorScroll.scrollerStyle = previousStyle
+        inspectorScroll.autohidesScrollers = previousAutohides
+        inspectorScroll.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+    } else {
+        check(false, "History's LibraryInspector has a vertical scroll view")
+    }
+    library.setFilter(.all)
     let defaultSize = window.frame.size
     library.setViewMode(.list)
     try shoot(window, "min-list", .dark, size: window.minSize, prefix: "it3-lib")

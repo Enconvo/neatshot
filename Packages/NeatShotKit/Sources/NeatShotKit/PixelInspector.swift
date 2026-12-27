@@ -738,6 +738,17 @@ private final class FormatRow: NSButton {
     override func drawFocusRingMask() { NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6).fill() }
 }
 
+/// Flipped sidebar document view that reports its clip-view width before layout so wrapping labels and the
+/// 8-column recent-color grid adapt when a 17 pt legacy scroll bar appears or hides.
+private final class SidebarDocumentView: NSView {
+    var onLayout: ((CGFloat) -> Void)?
+    override var isFlipped: Bool { true }
+    override func layout() {
+        onLayout?(bounds.width)
+        super.layout()
+    }
+}
+
 final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSTextFieldDelegate {
     private static var windows: [UUID: PixelInspectorWindow] = [:]
     private let id = UUID()
@@ -746,6 +757,7 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
     private let store: CaptureStore
     private lazy var historyIndex = CaptureIndex.of(store)
     private let scroll = NSScrollView()
+    private let sidebarScroll = NSScrollView()
     private let topRuler = InspectorRuler(orientation: .horizontal)
     private let leftRuler = InspectorRuler(orientation: .vertical)
     private let modeSwitcher = ModeSwitcher()
@@ -755,10 +767,13 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
     private let statusHex = makeLabel("", size: 12)
     private let hintLabel = makeLabel("", size: 12, color: Theme.secondaryText)
     private let swatch = CardView(fill: .clear, border: Theme.line, radius: 10)
+    private let colorHint = makeLabel(L("Click a format to copy it and make it the default. Tab copies the default."), size: 12, color: Theme.secondaryText, lines: 3)
     private var formatRows: [FormatRow] = []
     private let recentGrid = NSGridView()
+    private var recentSwatchSide: CGFloat = 0
     private let measurementList = NSStackView()
     private let compareBox = NSStackView()
+    private var compareWrappingLabels: [NSTextField] = []
     private var observers: [NSObjectProtocol] = []
 
     static func open(_ image: NSImage, title: String? = nil) {
@@ -858,18 +873,27 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
         // Sidebar.
         let divider = CardView(fill: Theme.line, border: nil, radius: 0)
         let sidebarBackground = CardView(fill: Theme.card, border: nil, radius: 0)
-        let sidebarScroll = NSScrollView()
         sidebarScroll.translatesAutoresizingMaskIntoConstraints = false
         sidebarScroll.hasVerticalScroller = true
         sidebarScroll.autohidesScrollers = true
         sidebarScroll.drawsBackground = false
-        let sidebar = FlippedView()
+        sidebarScroll.contentView.postsFrameChangedNotifications = true
+        let sidebar = SidebarDocumentView()
         sidebar.translatesAutoresizingMaskIntoConstraints = false
-        let sidebarStack = NSStackView.vertical(buildSidebarSections(), spacing: 20)
+        sidebar.onLayout = { [weak self] width in self?.updateSidebarLayoutWidth(forClipWidth: width) }
+        let sections = buildSidebarSections()
+        let sidebarStack = NSStackView.vertical(sections, spacing: 20)
         sidebarStack.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
         sidebarStack.translatesAutoresizingMaskIntoConstraints = false
+        for section in sections {
+            section.widthAnchor.constraint(equalTo: sidebarStack.widthAnchor, constant: -40).isActive = true
+        }
         sidebar.addSubview(sidebarStack)
         sidebarScroll.documentView = sidebar
+        observers.append(NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: sidebarScroll.contentView, queue: nil) { [weak self] _ in
+            guard let self else { return }
+            self.updateSidebarLayoutWidth(forClipWidth: self.sidebarScroll.contentView.bounds.width)
+        })
 
         for view in [header, headerLine, corner, topRuler, leftRuler, scroll, statusLine, status, divider, sidebarBackground, sidebarScroll] as [NSView] {
             content.addSubview(view)
@@ -937,7 +961,33 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
         updateHint()
     }
 
-    private let sidebarWidth: CGFloat = 280
+    private static let sidebarHorizontalInsets: CGFloat = 40
+
+    private var currentSidebarWidth: CGFloat {
+        let clipWidth = sidebarScroll.contentView.bounds.width
+        return clipWidth > 0 ? max(1, floor(clipWidth - Self.sidebarHorizontalInsets)) : 280
+    }
+
+    private func swatchSide(for width: CGFloat) -> CGFloat {
+        max(16, floor((width - 7 * 6) / 8))
+    }
+
+    private func updateSidebarLayoutWidth(forClipWidth clipWidth: CGFloat) {
+        guard clipWidth > 0 else { return }
+        let width = max(1, floor(clipWidth - Self.sidebarHorizontalInsets))
+        if abs(colorHint.preferredMaxLayoutWidth - width) > 0.5 {
+            colorHint.preferredMaxLayoutWidth = width
+            colorHint.invalidateIntrinsicContentSize()
+        }
+        let inner = max(1, width - 28)
+        for label in compareWrappingLabels where abs(label.preferredMaxLayoutWidth - inner) > 0.5 {
+            label.preferredMaxLayoutWidth = inner
+            label.invalidateIntrinsicContentSize()
+        }
+        if swatchSide(for: width) != recentSwatchSide {
+            refreshRecentColors()
+        }
+    }
 
     private func buildSidebarSections() -> [NSView] {
         // Color under the pointer.
@@ -946,26 +996,27 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
         let rows = NSStackView.vertical([], spacing: 4)
         for format in 0..<3 {
             let row = FormatRow(format: format, target: self, action: #selector(copyFormat(_:)))
-            row.widthAnchor.constraint(equalToConstant: sidebarWidth - 76).isActive = true
             formatRows.append(row)
             rows.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
         }
         let colorRow = NSStackView.horizontal([swatch, rows], spacing: 12, alignment: .top)
         swatch.heightAnchor.constraint(equalTo: rows.heightAnchor).isActive = true
-        colorRow.size(width: sidebarWidth)
-        let colorHint = makeLabel(L("Click a format to copy it and make it the default. Tab copies the default."), size: 12, color: Theme.secondaryText, lines: 3)
-        colorHint.preferredMaxLayoutWidth = sidebarWidth
+        rows.widthAnchor.constraint(equalTo: colorRow.widthAnchor, constant: -76).isActive = true
+        colorHint.preferredMaxLayoutWidth = currentSidebarWidth
         let colorSection = NSStackView.vertical([makeLabel(L("Color at Pointer"), size: 13, weight: .bold), colorRow, colorHint], spacing: 10)
+        colorRow.widthAnchor.constraint(equalTo: colorSection.widthAnchor).isActive = true
+        colorHint.widthAnchor.constraint(equalTo: colorSection.widthAnchor).isActive = true
 
         // Recent colors.
         let copyAllColors = ENButton(L("Copy All"), style: .link, size: .small, target: self, action: #selector(copyRecentColors))
         copyAllColors.identifier = NSUserInterfaceItemIdentifier("inspector.copyRecent")
         let recentHeader = NSStackView.horizontal([makeLabel(L("Recent Colors"), size: 13, weight: .bold), Spacer(), copyAllColors], spacing: 8)
-        recentHeader.size(width: sidebarWidth)
         recentGrid.rowSpacing = 6
         recentGrid.columnSpacing = 6
         recentGrid.translatesAutoresizingMaskIntoConstraints = false
         let recentSection = NSStackView.vertical([recentHeader, recentGrid], spacing: 10)
+        recentHeader.widthAnchor.constraint(equalTo: recentSection.widthAnchor).isActive = true
 
         // Measurements.
         measurementList.orientation = .vertical
@@ -975,11 +1026,11 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
         listCard.addSubview(measurementList)
         measurementList.translatesAutoresizingMaskIntoConstraints = false
         measurementList.pinEdges(to: listCard)
-        listCard.size(width: sidebarWidth)
         let copySizes = ENButton(L("Copy All Sizes"), style: .secondary, size: .small, target: self, action: #selector(copyAllSizes))
         copySizes.identifier = NSUserInterfaceItemIdentifier("inspector.copySizes")
-        copySizes.widthAnchor.constraint(equalToConstant: sidebarWidth).isActive = true
         let measureSection = NSStackView.vertical([makeLabel(L("Measurements"), size: 13, weight: .bold), listCard, copySizes], spacing: 10)
+        listCard.widthAnchor.constraint(equalTo: measureSection.widthAnchor).isActive = true
+        copySizes.widthAnchor.constraint(equalTo: measureSection.widthAnchor).isActive = true
 
         // Overlay compare.
         compareBox.orientation = .vertical
@@ -990,7 +1041,6 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
         compareCard.addSubview(compareBox)
         compareBox.translatesAutoresizingMaskIntoConstraints = false
         compareBox.pinEdges(to: compareCard)
-        compareCard.size(width: sidebarWidth)
 
         refreshRecentColors()
         refreshMeasurements()
@@ -1030,14 +1080,21 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
     }
 
     private func refreshRecentColors() {
-        while recentGrid.numberOfRows > 0 { recentGrid.removeRow(at: 0) }
+        // NSGridView.removeRow keeps the row's views as subviews, so remove them too.
+        while recentGrid.numberOfRows > 0 {
+            let row = recentGrid.row(at: 0)
+            let views = (0..<row.numberOfCells).compactMap { row.cell(at: $0).contentView }
+            recentGrid.removeRow(at: 0)
+            views.forEach { $0.removeFromSuperview() }
+        }
+        let side = swatchSide(for: currentSidebarWidth)
+        recentSwatchSide = side
         let colors = settings.recentColors.prefix(16).compactMap { hex in NSColor(hexString: hex).map { (hex, $0) } }
         if colors.isEmpty {
             let empty = makeLabel(L("Colors you pick appear here."), size: 12, color: Theme.secondaryText)
             recentGrid.addRow(with: [empty])
             return
         }
-        let side = floor((sidebarWidth - 7 * 6) / 8)
         var row: [NSView] = []
         for (hex, color) in colors {
             let swatch = SwatchButton(color: color, name: hex, side: side, target: self, action: #selector(copyRecentColor(_:)))
@@ -1073,6 +1130,7 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
             name.identifier = NSUserInterfaceItemIdentifier("inspector.measurement.\(item.id.uuidString)")
             name.setAccessibilityLabel(L("Measurement name"))
             name.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             let value = makeLabel(item.measurement.value, size: 12, weight: .semibold)
             value.font = Theme.mono(12, .semibold)
             value.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -1090,23 +1148,30 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
 
     private func refreshCompare() {
         compareBox.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        compareWrappingLabels = []
         compareBox.addArrangedSubview(makeLabel(L("Overlay Compare"), size: 13, weight: .bold))
+        let innerWidth = max(1, currentSidebarWidth - 28)
         if canvas.overlay == nil {
             let message = makeLabel(L("Lay another screenshot over this one, half transparent, to find differences between a design and the build."),
                                     size: 12, color: Theme.secondaryText, lines: 4)
-            message.preferredMaxLayoutWidth = sidebarWidth - 28
+            message.preferredMaxLayoutWidth = innerWidth
+            compareWrappingLabels.append(message)
             let choose = ENButton(L("Choose from History…"), style: .secondary, size: .small, target: self, action: #selector(chooseOverlay(_:)))
             choose.identifier = NSUserInterfaceItemIdentifier("inspector.compare.choose")
             compareBox.addArrangedSubview(message)
             compareBox.addArrangedSubview(choose)
+            message.widthAnchor.constraint(equalTo: compareBox.widthAnchor, constant: -28).isActive = true
             return
         }
         let slider = NSSlider(value: Double(canvas.overlayOpacity), minValue: 0.05, maxValue: 1, target: self, action: #selector(overlayOpacityChanged(_:)))
         slider.controlSize = .small
         slider.identifier = NSUserInterfaceItemIdentifier("inspector.compare.opacity")
         slider.setAccessibilityLabel(L("Overlay opacity"))
-        slider.size(width: sidebarWidth - 28 - 80)
-        let opacityRow = NSStackView.horizontal([makeLabel(L("Opacity"), size: 12), slider], spacing: 8)
+        slider.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        slider.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let opacityLabel = makeLabel(L("Opacity"), size: 12)
+        opacityLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let opacityRow = NSStackView.horizontal([opacityLabel, slider], spacing: 8)
         let difference = NSButton(checkboxWithTitle: L("Show differences"), target: self, action: #selector(overlayDifferenceChanged(_:)))
         difference.state = canvas.overlayDifference ? .on : .off
         difference.identifier = NSUserInterfaceItemIdentifier("inspector.compare.difference")
@@ -1118,10 +1183,13 @@ final class PixelInspectorWindow: WorkWindowController, NSWindowDelegate, NSText
         remove.identifier = NSUserInterfaceItemIdentifier("inspector.compare.remove")
         let change = ENButton(L("Change…"), style: .link, size: .small, target: self, action: #selector(chooseOverlay(_:)))
         let hint = makeLabel(L("Drag the image or use the arrow keys to align."), size: 12, color: Theme.secondaryText, lines: 2)
-        hint.preferredMaxLayoutWidth = sidebarWidth - 28
+        hint.preferredMaxLayoutWidth = innerWidth
+        compareWrappingLabels.append(hint)
         for view in [opacityRow, difference, match, offsetLabel, hint, NSStackView.horizontal([remove, change], spacing: 8)] as [NSView] {
             compareBox.addArrangedSubview(view)
         }
+        opacityRow.widthAnchor.constraint(equalTo: compareBox.widthAnchor, constant: -28).isActive = true
+        hint.widthAnchor.constraint(equalTo: compareBox.widthAnchor, constant: -28).isActive = true
         refreshCompareOffset()
     }
 

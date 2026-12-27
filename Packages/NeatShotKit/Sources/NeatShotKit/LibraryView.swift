@@ -2288,6 +2288,16 @@ final class LibraryBatchBar: NSView {
 
 // MARK: - Inspector
 
+/// Content host inside `LibraryInspector`'s scroll view; updates detail-value wrapping widths before subviews lay out
+/// whenever the visible width changes (including when a 17 pt legacy scroll bar appears or hides).
+private final class InspectorContentView: NSView {
+    var onLayout: ((CGFloat) -> Void)?
+    override func layout() {
+        onLayout?(bounds.width)
+        super.layout()
+    }
+}
+
 /// Details and actions for the selected capture.
 final class LibraryInspector: NSView, NSTextFieldDelegate {
     weak var controller: LibraryViewController?
@@ -2297,11 +2307,16 @@ final class LibraryInspector: NSView, NSTextFieldDelegate {
     private let textBox = CardView(fill: Theme.windowBackground, border: Theme.surfaceLine, radius: 10)
     private let textLabel = makeLabel("", size: 12, lines: 10, selectable: true)
     private let copyTextButton = ENButton(L("Copy All"), style: .link, size: .small)
+    private let content = InspectorContentView()
     private let single = NSStackView()
     private let multiple = NSStackView()
     private let multipleTitle = makeLabel("", size: 15, weight: .bold)
     private let multipleDelete = ENButton("", style: .danger)
     private let nothing = makeLabel(L("Select a capture to see its details."), size: 13, color: Theme.mutedText, lines: 3)
+    private var scrollView: NSScrollView!
+    private var clipObserver: NSObjectProtocol?
+    private static let horizontalInsets: CGFloat = 40
+    private static let infoLabelColumnWidth: CGFloat = 76
     private var currentID: UUID?
     private var currentVersion: Date?
     private var currentTitle = ""
@@ -2370,7 +2385,7 @@ final class LibraryInspector: NSView, NSTextFieldDelegate {
         single.setCustomSpacing(16, after: textBox)
         single.setCustomSpacing(8, after: edit)
         single.setCustomSpacing(8, after: actionGrid)
-        for view in [preview, caption, nameField, textHeader, textBox, edit, actionGrid, delete] as [NSView] {
+        for view in [preview, caption, nameField, info, textHeader, textBox, edit, actionGrid, delete] as [NSView] {
             view.widthAnchor.constraint(equalTo: single.widthAnchor).isActive = true
         }
 
@@ -2386,8 +2401,8 @@ final class LibraryInspector: NSView, NSTextFieldDelegate {
         for view in [copyFiles, multipleDelete, hint] as [NSView] { view.widthAnchor.constraint(equalTo: multiple.widthAnchor).isActive = true }
 
         nothing.alignment = .center
-        let content = NSView()
         content.translatesAutoresizingMaskIntoConstraints = false
+        content.onLayout = { [weak self] width in self?.updateInfoValueWidths(contentWidth: width) }
         for view in [single, multiple, nothing] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             content.addSubview(view)
@@ -2397,11 +2412,36 @@ final class LibraryInspector: NSView, NSTextFieldDelegate {
         }
         NSLayoutConstraint.activate([content.bottomAnchor.constraint(greaterThanOrEqualTo: single.bottomAnchor)])
         let scroll = MainUI.verticalScroll(content, insets: NSEdgeInsets(top: 16, left: 20, bottom: 24, right: 20))
+        scroll.contentView.postsFrameChangedNotifications = true
+        scrollView = scroll
+        clipObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: scroll.contentView, queue: nil) { [weak self] _ in
+            guard let self else { return }
+            self.updateInfoValueWidths(contentWidth: self.scrollView.contentView.bounds.width - Self.horizontalInsets)
+        }
         addSubview(scroll)
         scroll.pinEdges(to: self)
         showNothing()
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    deinit { clipObserver.map(NotificationCenter.default.removeObserver) }
+
+    private func infoValueWidth(forContentWidth contentWidth: CGFloat) -> CGFloat {
+        guard contentWidth > 0 else { return 0 }
+        return max(1, floor(contentWidth - Self.infoLabelColumnWidth - info.columnSpacing))
+    }
+
+    private func updateInfoValueWidths(contentWidth: CGFloat) {
+        guard info.numberOfColumns > 1 else { return }
+        let width = infoValueWidth(forContentWidth: contentWidth)
+        guard width > 0 else { return }
+        for rowIndex in 0..<info.numberOfRows {
+            guard let label = info.row(at: rowIndex).cell(at: 1).contentView as? NSTextField else { continue }
+            if abs(label.preferredMaxLayoutWidth - width) > 0.5 {
+                label.preferredMaxLayoutWidth = width
+                label.invalidateIntrinsicContentSize()
+            }
+        }
+    }
 
     override var wantsUpdateLayer: Bool { true }
     override func updateLayer() { layer?.backgroundColor = Theme.surface.cgColor }
@@ -2445,12 +2485,18 @@ final class LibraryInspector: NSView, NSTextFieldDelegate {
             info.removeRow(at: 0)
             views.forEach { $0.removeFromSuperview() }
         }
+        let availableContentWidth = scrollView.contentView.bounds.width > 0
+            ? scrollView.contentView.bounds.width - Self.horizontalInsets
+            : content.bounds.width
+        let valueWidth = infoValueWidth(forContentWidth: availableContentWidth)
         for (title, value) in rows {
-            let valueLabel = makeLabel(value, size: 12, lines: 2, selectable: true)
-            valueLabel.preferredMaxLayoutWidth = 180
+            let valueLabel = makeLabel(value, size: 12, lines: 0, selectable: true)
+            valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            if valueWidth > 0 { valueLabel.preferredMaxLayoutWidth = valueWidth }
             info.addRow(with: [makeLabel(title, size: 12, color: Theme.mutedText), valueLabel])
         }
-        info.column(at: 0).width = 76
+        if info.numberOfColumns > 0 { info.column(at: 0).width = Self.infoLabelColumnWidth }
+        if info.numberOfColumns > 1 { info.column(at: 1).xPlacement = .fill }
         let text = entry.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines)
         textLabel.stringValue = text.isEmpty ? L("No text was found in this capture.") : text
         textLabel.textColor = text.isEmpty ? Theme.mutedText : Theme.text

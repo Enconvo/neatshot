@@ -77,11 +77,11 @@ kbd {
 .navlinks a { color: var(--muted); transition: color 0.15s; white-space: nowrap; }
 .navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--ink); }
 .spacer { flex: 1; }
-.header-discord {
+.header-link {
   display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; margin-right: -20px; font-size: 14px;
   border-radius: 10px; color: var(--ink-2); border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.04);
 }
-.header-discord:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
+.header-link:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
 .lang { position: relative; font-size: 14px; }
 .lang summary, .menu summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px;
@@ -554,8 +554,8 @@ a.feature-card:hover .art-phone { transform: translateX(-30%) translateY(-4px); 
 .reveal [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
-/* The five header links need about 1110px in Russian, the longest locale; below 1160px they move into the menu. */
-@media (max-width: 1160px) {
+/* The header with its links needs about 1150px in French, the longest locale; below 1180px they move into the menu. */
+@media (max-width: 1180px) {
   .navlinks { display: none; }
   .menu { display: block; }
 }
@@ -576,11 +576,14 @@ a.feature-card:hover .art-phone { transform: translateX(-30%) translateY(-4px); 
   .duo + .duo { margin-top: 72px; }
   .spec, .spec.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* GitHub and Discord are in the menu too. */
+@media (max-width: 800px) {
+  .header-link { display: none; }
+}
 @media (max-width: 640px) {
   .wrap, .narrow { padding: 0 16px; }
   .site-header .wrap { gap: 10px; }
   .lang summary .lang-name { display: none; }
-  .header-discord { display: none; }
   .band { padding: 88px 0; }
   .band + .band:not(.alt), .band.alt + .band.alt { padding-top: 24px; }
   .head { margin-bottom: 36px; }

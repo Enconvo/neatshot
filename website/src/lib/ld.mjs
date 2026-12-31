@@ -1,5 +1,5 @@
 // Structured data shared by several pages.
-import { localeBy, href, FEATURE_SLUGS, SITE_NAME, ICON_1024 } from "./site.mjs";
+import { localeBy, href, FEATURE_SLUGS, SITE_NAME, ICON_1024, REPO_URL } from "./site.mjs";
 import { latest } from "./appcast.mjs";
 
 export function appLd(locale, site, screenshots = []) {
@@ -12,6 +12,7 @@ export function appLd(locale, site, screenshots = []) {
     name: SITE_NAME,
     description: s.meta.siteDescription,
     url: abs(href(locale)),
+    sameAs: [REPO_URL],
     image: abs(ICON_1024),
     applicationCategory: "UtilitiesApplication",
     applicationSubCategory: "Screenshot and screen recording",

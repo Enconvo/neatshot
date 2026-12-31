@@ -1,5 +1,5 @@
 // Plain-text summaries for language models (llms.txt and llms-full.txt), written from the English strings.
-import { SITE_NAME, LOCALES, href, FEATURE_SLUGS, COMPARE_SLUGS, COMPARE, SHORTCUTS, DISCORD_URL, localeBy, fmt, compareTable, compareChecked } from "./site.mjs";
+import { SITE_NAME, LOCALES, href, FEATURE_SLUGS, COMPARE_SLUGS, COMPARE, SHORTCUTS, DISCORD_URL, REPO_URL, localeBy, fmt, compareTable, compareChecked } from "./site.mjs";
 import { releases } from "./appcast.mjs";
 
 const s = localeBy.en.strings;
@@ -11,7 +11,7 @@ export function llmsTxt(site) {
     "",
     `> ${s.meta.siteDescription}`,
     "",
-    `${SITE_NAME} is a free menu-bar app for macOS 14 Sonoma and later (Universal: Apple silicon and Intel), built natively with Swift, AppKit, ScreenCaptureKit and Vision. It has no account. Optional PostHog usage statistics and Sentry crash/error reports are off by default, including after upgrades, with separate switches in Settings › General › Privacy & Diagnostics. These diagnostics exclude captures, recordings, OCR text, file paths and arbitrary error descriptions. It goes online for the Sparkle updater (a daily check of the appcast, and downloading an update when the user installs it; both can be turned off in Settings › General › Updates) and, only when the user chooses Copy Link, to upload that file to NeatShot Cloud (share.neatshot.app) for a link that expires after 1 day. Share… hands the file to the macOS share sheet. Spoken labels (Speak After Each Shape) are off until the user allows the microphone; they run on-device on macOS 26 with an installed speech model, or stream from the Mac straight to Soniox if the user enters their own Soniox API key in Settings › Annotation › Spoken Labels (stored in the Keychain; versions 1.2.0 to 1.2.3 instead ask voice.neatshot.app for a one-minute key, sending the random ID for the Mac, while later versions do not), and NeatShot stores no audio. App languages: English, Simplified Chinese, Traditional Chinese, Japanese. This website is available in English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Português (Brasil) and Русский.`,
+    `${SITE_NAME} is a free, open-source (MIT) menu-bar app for macOS 14 Sonoma and later (Universal: Apple silicon and Intel), built natively with Swift, AppKit, ScreenCaptureKit and Vision. It has no account. Optional PostHog usage statistics and Sentry crash/error reports are off by default, including after upgrades, with separate switches in Settings › General › Privacy & Diagnostics. These diagnostics exclude captures, recordings, OCR text, file paths and arbitrary error descriptions. It goes online for the Sparkle updater (a daily check of the appcast, and downloading an update when the user installs it; both can be turned off in Settings › General › Updates) and, only when the user chooses Copy Link, to upload that file to NeatShot Cloud (share.neatshot.app) for a link that expires after 1 day. Share… hands the file to the macOS share sheet. Spoken labels (Speak After Each Shape) are off until the user allows the microphone; versions 1.2.0 to 1.2.3 stream what is said from the Mac straight to Soniox with a one-minute key from voice.neatshot.app, sending it the random ID for the Mac; later versions run on-device on macOS 26 with an installed speech model, or stream straight to Soniox if the user enters their own Soniox API key in Settings › Annotation › Spoken Labels (stored in the Keychain), and never contact voice.neatshot.app. NeatShot stores no audio. App languages: English, Simplified Chinese, Traditional Chinese, Japanese. This website is available in English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Português (Brasil) and Русский.`,
     "",
     "## Features",
     ...FEATURE_SLUGS.map((slug) => `- [${s.features[slug].name}](${url(site, `features/${slug}`)}): ${s.features[slug].short}`),
@@ -27,6 +27,7 @@ export function llmsTxt(site) {
     "## Policies",
     `- [Privacy policy](${url(site, "privacy")}): ${s.privacy.summary}`,
     `- [Press kit](${url(site, "press")}): fact sheet, descriptions, icon and screenshots`,
+    `- [Source code](${REPO_URL}): GitHub repository, MIT license`,
     `- [Discord](${DISCORD_URL}): questions, bug reports and feature requests`,
     "",
     "## Optional",

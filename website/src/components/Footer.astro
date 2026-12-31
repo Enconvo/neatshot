@@ -1,6 +1,6 @@
 ---
 import DownloadButton from "./DownloadButton.astro";
-import { SITE_NAME, PUBLISHER, localeBy, href, FEATURE_SLUGS, COMPARE_SLUGS, DISCORD_URL } from "../lib/site.mjs";
+import { SITE_NAME, PUBLISHER, localeBy, href, FEATURE_SLUGS, COMPARE_SLUGS, DISCORD_URL, REPO_URL } from "../lib/site.mjs";
 interface Props { locale: string }
 const { locale } = Astro.props;
 const s = localeBy[locale].strings;
@@ -30,6 +30,7 @@ const year = new Date().getUTCFullYear();
         <a href={href(locale, "changelog")}>{s.ui.footer.changelog}</a>
         <a href={href(locale, "privacy")}>{s.ui.footer.privacy}</a>
         <a href={href(locale, "press")}>{s.ui.footer.press}</a>
+        <a href={REPO_URL} rel="noopener">GitHub</a>
         <a href={DISCORD_URL} rel="noopener">Discord</a>
         <a href="/appcast.xml">{s.ui.footer.appcast}</a>
         <a href="/llms.txt">llms.txt</a>

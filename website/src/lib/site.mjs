@@ -18,6 +18,8 @@ export const PUBLISHER = config.publisher;
 export const ORG = { name: PUBLISHER, url: `${config.site}/` };
 // The NeatShot Discord server's permanent invite: questions, bug reports and feature requests.
 export const DISCORD_URL = "https://discord.gg/7dHQNgUmgc";
+// The public source, under the MIT license.
+export const REPO_URL = "https://github.com/Enconvo/neatshot";
 export const ICON_1024 = `/media/${SLUG}-icon-1024.png`;
 
 // Strings are written with the source name; swap in the configured one.
@@ -31,7 +33,7 @@ const rename = (v) =>
 export const COMPARE_CHECKED = "2026-10-23";
 export const COMPARE_CHECKED_FOR = { "cleanshot-x": "2026-10-26", "screen-studio": "2026-10-26" };
 export const compareChecked = (slug) => COMPARE_CHECKED_FOR[slug] ?? COMPARE_CHECKED;
-export const PRIVACY_UPDATED = "2026-12-25";
+export const PRIVACY_UPDATED = "2026-12-31";
 
 // `code` is the URL prefix; `hreflang` doubles as the html lang attribute.
 export const LOCALES = [
